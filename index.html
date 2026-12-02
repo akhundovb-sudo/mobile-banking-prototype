@@ -171,7 +171,7 @@ button.glass:active{transform:scale(.92)}
 .lcard .lt2{display:flex;align-items:center;gap:12px;width:100%}.lcard .lt2>img:first-child{border-radius:28px;flex:none}.lcard .tx{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
 .lcard .lf{display:flex;gap:8px;width:100%}.lcard .lf>div{flex:1;min-width:0;background:var(--tile);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;white-space:nowrap}
 .c1r{font-size:12px;line-height:16px}
-.goods{display:flex;flex-wrap:wrap;gap:8px}.good{height:36px;padding:8px 14px;border-radius:999px;font-size:13px;line-height:20px;letter-spacing:-.08px;font-weight:600;color:var(--text)}
+.goods{display:flex;flex-wrap:wrap;gap:8px}.good{background:var(--tile);height:36px;padding:8px 14px;border-radius:999px;font-size:13px;line-height:20px;letter-spacing:-.08px;font-weight:600;color:var(--text)}
 .card{background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px}
 .group{background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
 .group.py{padding:4px 0}
@@ -440,7 +440,7 @@ match(f){const v=f==='both'?'both':S.purpose==='urgent'?'emergency':S.need==='mo
   v==='over'?btn('Apply for up to $2,500','amount:lifestyle')+btn('Compare both loans','match:both','ghost'):btn('Apply','amount:'+k)+btn('See '+LOAN[o].name+' instead','loan:'+o,'ghost'));},
 loan(k){const L=LOAN[k];return page(`${hero(L.img)}<div class="stack" style="gap:16px">${heading(L.name,L.sub)}
  <div class="facts"><div class="fact"><p class="fn sec">Amount</p><p class="hl">${L.amount}</p></div><div class="fact"><p class="fn sec">Term</p><p class="hl">${L.term}</p></div></div></div>
- ${section('Good for',`<div class="goods">${L.good.map(g=>`<span class="good" style="background:var(--ill-${L.tint})">${g}</span>`).join('')}</div>`)}
+ ${section('Good for',`<div class="goods">${L.good.map(g=>`<span class="good">${g}</span>`).join('')}</div>`)}
  ${section("What you'll need",`<div class="group">${idRow(1)}</div>`)}`,btn('Apply','amount:'+k));},
 amount(k){S.loan=k;const L=LOAN[k];
  const val=k==='lifestyle'?`<p class="lt" id="amtv">${money(S.amount[k])}</p>`:`<input id="amt" class="lt" inputmode="numeric" aria-label="Amount" value="${money(S.amount[k])}">`;
