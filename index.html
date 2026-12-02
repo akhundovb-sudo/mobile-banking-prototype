@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F3F3F5">
 <meta name="description" content="Clickable iPhone prototype: mobile banking home screen and flows after sign-in.">
 <title>Mobile Banking Prototype</title>
 <style>
@@ -51,7 +53,19 @@ img{display:block}
 .side{flex:none;padding-top:8px}
 .reset{font-size:15px;color:var(--brand-fg);font-weight:600}
 @media (max-width:640px){.stage{flex-direction:column;align-items:center;gap:12px;padding-block:16px}}
-@media (max-width:449px){.phone{transform:scale(calc((100vw - 32px)/417));transform-origin:top center;margin-bottom:calc((100vw - 32px)/417*876px - 876px)}}
+/* real phone: run full-screen like an app, no drawn bezel or fake status bar */
+@media (max-width:500px){
+ html,body{height:100%;overflow:hidden}
+ body{padding:0}
+ .stage{padding:0;gap:0;display:block;height:100%}
+ .side{display:none}
+ .phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+ .screen{width:100%;height:100%;border-radius:0}
+ .status{height:max(env(safe-area-inset-top,0px),20px);padding:0;visibility:hidden}
+ .hind{height:max(env(safe-area-inset-bottom,0px),16px)}.hind::after{display:none}
+ .tabbar{top:auto;bottom:calc(max(env(safe-area-inset-bottom,0px),12px) + 8px);left:16px;right:16px;width:auto}
+ .home-ind{display:none}
+}
 
 /* type scale (iOS styles from Figma) */
 .t1,.lt,.t2{font-family:var(--font-d)}
