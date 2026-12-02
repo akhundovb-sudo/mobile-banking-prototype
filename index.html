@@ -115,6 +115,11 @@ button.glass:active{transform:scale(.92)}
 .opt .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--brand);transform:scale(0);transition:transform .3s var(--spring)}
 .opt.on .radio{border-color:var(--brand)}
 .opt.on .radio::after{transform:scale(1)}
+.lt .slot{display:inline-block;height:1em;overflow:hidden;vertical-align:top;font-variant-numeric:tabular-nums}
+.lt .slot .col{display:flex;flex-direction:column;will-change:transform}.lt .slot .col span{height:1em;line-height:1em}
+.lt .slot.go .col{transition:transform .6s cubic-bezier(.22,1,.36,1) var(--d)}
+.lt .slot.new{animation:digitIn .35s ease-out var(--d) both}
+@keyframes digitIn{from{opacity:0;max-width:0}to{opacity:1;max-width:.7em}}
 .lt.bump{animation:bump .3s var(--spring)}
 @keyframes bump{50%{transform:scale(1.04)}}
 /* living illustrations */
@@ -228,7 +233,8 @@ button.glass:active{transform:scale(.92)}
 .itile .glow img{position:absolute;inset:-30.27% -25.11%;width:150.22%;height:160.54%;max-width:none}
 .itile .top{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
 .itile .top img.l{width:48px;height:48px;border-radius:28px;box-shadow:0 0 0 1.5px var(--ring)}
-.itile .tags2{position:relative;display:flex;flex-wrap:wrap;gap:6px}.itile .tag{padding:4px 10px;border-radius:12px;color:var(--text);white-space:nowrap}
+.itile .ifacts{position:relative;display:flex;flex-direction:column;gap:4px;white-space:nowrap}.itile .ifacts p{display:flex;align-items:center;gap:6px}.itile .ifacts img{width:16px;height:16px;opacity:.7}
+.itile .tags2{position:relative;display:flex;flex-wrap:wrap;gap:6px}.itile .tag{padding:4px 10px;border-radius:12px;background:var(--short);color:var(--text);white-space:nowrap}
 .itile .txt,.itile .facts2{position:relative;display:flex;flex-direction:column;gap:2px;white-space:nowrap}
 .kyc{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:20px;background:var(--kyc-bg);border:1px solid var(--kyc-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .kyc .r{display:flex;align-items:center;gap:12px}
@@ -393,7 +399,7 @@ home(){const savedOn=S.saved&&!S.submitted;
  <div class="stack" style="gap:16px">
   <p class="t1">${savedOn?'Need something else?':'What do you need money for?'}</p>
   <div class="stack" style="gap:12px">
-   <div class="tiles">${['lifestyle','emergency'].map(k=>{const L=LOAN[k];return `<button class="itile press" data-go="loan:${k}"><div class="glow"><img src="${F}glow-${k}.svg" alt=""></div><div class="top"><img class="l" src="${F}${L.icon}" alt=""><img src="${F}chevron-dark.svg" width="20" height="20" alt=""></div><div class="txt"><p class="c1 sec">${L.kicker}</p><p class="hl">${L.name}</p></div><div class="tags2">${[L.amount,L.term].map(x=>`<span class="tag c1" style="background:var(--ill-${k==='lifestyle'?'blue':'peach'})">${x}</span>`).join('')}</div></button>`;}).join('')}</div>
+   <div class="tiles">${['lifestyle','emergency'].map(k=>{const L=LOAN[k];return `<button class="itile press" data-go="loan:${k}"><div class="glow"><img src="${F}glow-${k}.svg" alt=""></div><div class="top"><img class="l" src="${F}${L.icon}" alt=""><img src="${F}chevron-dark.svg" width="20" height="20" alt=""></div><div class="txt"><p class="c1 sec">${L.kicker}</p><p class="hl">${L.name}</p></div><div class="ifacts"><p class="fn sb"><img src="${F}money.svg" alt="">${L.amount}</p><p class="fn sec"><img src="${F}timer.svg" alt="">${L.term}</p></div></button>`;}).join('')}</div>
    <button class="btn sec2" data-go="hmc1">Not sure? Help me choose</button>
   </div>
  </div>
@@ -408,7 +414,7 @@ home(){const savedOn=S.saved&&!S.submitted;
 
 loans(){return STATUS()+`<div class="body hbody lbody">
  <p class="lt">Loans</p>
- <div class="stack" style="gap:12px"><p class="c1 sec">PERSONAL</p><div class="tiles">${['lifestyle','emergency'].map(k=>{const L=LOAN[k];return `<button class="itile press" data-go="loan:${k}"><div class="glow"><img src="${F}glow-${k}.svg" alt=""></div><div class="top"><img class="l" src="${F}${L.icon}" alt=""><img src="${F}chevron-dark.svg" width="20" height="20" alt=""></div><div class="txt"><p class="c1 sec">${L.kicker}</p><p class="hl">${L.name}</p></div><div class="tags2">${[L.amount,L.term].map(x=>`<span class="tag c1" style="background:var(--ill-${k==='lifestyle'?'blue':'peach'})">${x}</span>`).join('')}</div></button>`;}).join('')}</div></div>
+ <div class="stack" style="gap:12px"><p class="c1 sec">PERSONAL</p><div class="tiles">${['lifestyle','emergency'].map(k=>{const L=LOAN[k];return `<button class="itile press" data-go="loan:${k}"><div class="glow"><img src="${F}glow-${k}.svg" alt=""></div><div class="top"><img class="l" src="${F}${L.icon}" alt=""><img src="${F}chevron-dark.svg" width="20" height="20" alt=""></div><div class="txt"><p class="c1 sec">${L.kicker}</p><p class="hl">${L.name}</p></div><div class="ifacts"><p class="fn sb"><img src="${F}money.svg" alt="">${L.amount}</p><p class="fn sec"><img src="${F}timer.svg" alt="">${L.term}</p></div></button>`;}).join('')}</div></div>
  <div class="stack" style="gap:12px"><p class="c1 sec">CARDS</p><button class="card ccard press" data-go="card"><div class="art"><i class="back"></i><i class="front"><b class="chip"></b><b class="l1"></b><b class="l2"></b></i></div><div class="tx"><p class="hl">Credit Card</p><p class="fn mut">Apply right in the app</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></button></div>
  <div class="stack" style="gap:12px"><p class="c1 sec">FOR BUSINESS</p><div class="group"><button class="row lrow" data-go="businessLoan"><img class="pi" src="assets/pi-bizloan.png?v=2" width="48" height="48" alt=""><div class="tx"><p class="b2 sb">Business Loan</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></button><hr class="ldiv"><button class="row lrow" data-go="businessLoan"><img class="pi" src="assets/pi-bizline.png?v=2" width="48" height="48" alt=""><div class="tx"><p class="b2 sb">Business Credit Line</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></button></div></div>
  </div><div class="fade"></div>${tabbar('loans')}<div class="home-ind">${HIND}</div>`;},
@@ -518,6 +524,14 @@ function armToast(el){let y0=null,dy=0,t0=0;autoHide(el);
   if(dy<-40||v<-0.5){toast=null;toastAt=0;clearTimeout(toastT);el.classList.add('snap');el.style.transform='translateY(-160%)';el.style.opacity='0';setTimeout(()=>el.remove(),350);}
   else{el.classList.add('snap');el.style.transform='';}};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
+// odometer: every digit is a 0–9 column that rolls to its new value; columns are matched from the right
+function rollTo(el,next){const prev=el.dataset.v||el.textContent;el.dataset.v=next;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce||prev===next){el.textContent=next;return;}
+ const P=[...prev].reverse(),N=[...next].reverse();
+ el.innerHTML=N.map((c,i)=>{if(!/\d/.test(c))return `<span class="sym">${c}</span>`;const from=/\d/.test(P[i]||'')?+P[i]:null;
+  return `<span class="slot${from===null?' new':''}" data-to="${c}" style="--d:${i*45}ms"><span class="col" style="transform:translateY(${-(from??+c)}em)">${'0123456789'.split('').map(d=>`<span>${d}</span>`).join('')}</span></span>`;}).reverse().join('');
+ el.setAttribute('aria-label',next);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{el.querySelectorAll('.slot').forEach(s=>{s.classList.add('go');s.firstChild.style.transform=`translateY(${-s.dataset.to}em)`;});}));}
 function go(n){stack.push(n);render('enter');}
 function back(){if(stack.length>1){stack.pop();sheet=null;render('back');}}
 function closeSheet(then){const w=root.querySelector('.sheet-wrap'),d=root.querySelector('.dim');sheet=null;
@@ -554,7 +568,7 @@ root.addEventListener('click',e=>{if(suppressClick){suppressClick=false;return;}
  if(t.dataset.tab){const g=t.dataset.tab;const cur=stack[stack.length-1];if(cur===g)return;stack=g==='home'?['home']:['home',g];sheet=null;return render('fade');}
  if(t.dataset.set){const [k,v]=t.dataset.set.split(':');if(k==='purpose')S.purpose=v;else if(k==='repay')S.repay=+v;else if(k==='amount')S.amount[S.loan]=+v;else if(k==='term')S.term[S.loan]=+v;
    t.parentElement.querySelectorAll('[data-set]').forEach(b=>b.classList.toggle('on',b===t));
-   if(k==='amount'){const a=document.getElementById('amtv');if(a){a.textContent=money(+v);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump');}}
+   if(k==='amount'){const a=document.getElementById('amtv');if(a)rollTo(a,money(+v));}
    return;}
  act(t.dataset.go);});
 // hide the tab bar while scrolling down, bring it back on scroll up
