@@ -151,6 +151,9 @@ button.glass:active{transform:scale(.92)}
 /* blocks */
 .heading{display:flex;flex-direction:column;gap:4px}
 .stack{display:flex;flex-direction:column}
+.pcard{display:flex;flex-direction:column;gap:14px;padding:16px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.pcard .pr{display:flex;gap:12px;align-items:center;width:100%}.pcard .pi{border-radius:28px;flex:none}.pcard .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pcard .mut{color:var(--muted)}.pcard .tags{display:flex;gap:6px}.pcard .tag{padding:4px 10px;border-radius:12px;color:var(--text);white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px}
 .group{background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
 .group.py{padding:4px 0}
@@ -440,7 +443,8 @@ walletReady(){return page(`${hero('wallet',0,'pop')}<div class="stack" style="ga
 
 card(){return page(`${hero('cards')}${heading('Credit Card','Apply right in the app')}
  ${section("What you'll need",`<div class="group">${idRow(1)}</div>`)}`,btn('Start application','startCard'));},
-business(){return page(`<div class="stack" style="gap:16px">${heading('Business financing','For business owners')}${group([row('business.svg','Business Loan','','businessLoan',1),row('business.svg','Business Credit Line','','businessLoan',1)],1)}</div>`);},
+business(){const pc=(img,t,d,tags,c,go)=>`<button class="card pcard press" data-go="${go}"><div class="pr"><img class="pi" src="assets/${img}" width="48" height="48" alt=""><div class="tx"><p class="hl">${t}</p><p class="fn mut">${d}</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></div><div class="tags">${tags.map(x=>`<span class="tag c1" style="background:var(--ill-${c})">${x}</span>`).join('')}</div></button>`;
+ return page(`<div class="stack" style="gap:16px">${heading('Business financing','Two ways to fund your business')}<div class="stack" style="gap:12px">${pc('pi-bizloan.png','Business Loan','One amount for a specific goal',['Lump sum','For one goal'],'blue','businessLoan')}${pc('pi-bizline.png','Business Credit Line','Take what you need, when you need it',['Use in parts','Draw again after repaying'],'mint','businessLoan')}</div></div>`);},
 businessLoan(){return page(`${hero('store')}${heading('Business Loan','Tell us about your business')}
  ${section("What you'll need",group([idRow(0),row('business.svg','Business details')],1))}`,btn('Start application','startBusiness'));}
 };
