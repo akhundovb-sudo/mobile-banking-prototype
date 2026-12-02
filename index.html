@@ -53,19 +53,7 @@ img{display:block}
 .side{flex:none;padding-top:8px}
 .reset{font-size:15px;color:var(--brand-fg);font-weight:600}
 @media (max-width:640px){.stage{flex-direction:column;align-items:center;gap:12px;padding-block:16px}}
-/* real phone: run full-screen like an app, no drawn bezel or fake status bar */
-@media (max-width:500px){
- html,body{height:100%;overflow:hidden}
- body{padding:0}
- .stage{padding:0;gap:0;display:block;height:100%}
- .side{display:none}
- .phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
- .screen{width:100%;height:100%;border-radius:0}
- .status{height:max(env(safe-area-inset-top,0px),20px);padding:0;visibility:hidden}
- .hind{height:max(env(safe-area-inset-bottom,0px),16px)}.hind::after{display:none}
- .tabbar{top:auto;bottom:calc(max(env(safe-area-inset-bottom,0px),12px) + 8px);left:16px;right:16px;width:auto}
- .home-ind{display:none}
-}
+
 
 /* type scale (iOS styles from Figma) */
 .t1,.lt,.t2{font-family:var(--font-d)}
@@ -111,6 +99,9 @@ button.row:active::before{opacity:1}
 .glass{transition:transform .2s var(--ios)}
 button.glass:active{transform:scale(.92)}
 .tab{transition:background-color .25s,color .25s}
+.tabbar{transition:transform .35s var(--ios),opacity .25s ease-out}
+.tabbar.hide{transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.tabbar.hide{transform:none}}
 /* selection */
 .chip{transition:background-color .2s,color .2s,box-shadow .2s,transform .2s var(--ios)}
 .chip:active{transform:scale(.95)}
@@ -285,6 +276,19 @@ button.glass:active{transform:scale(.92)}
 @keyframes drop{from{transform:translateY(-160%) scale(.9);opacity:0}}
 @keyframes rise{to{transform:translateY(-160%);opacity:0}}
 .toast .tx{flex:1;display:flex;flex-direction:column}
+/* real phone: run full-screen like an app, no drawn bezel or fake status bar */
+@media (max-width:500px){
+ html,body{height:100%;overflow:hidden}
+ body{padding:0}
+ .stage{padding:0;gap:0;display:block;height:100%}
+ .side{display:none}
+ .phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+ .screen{width:100%;height:100%;border-radius:0}
+ .status{height:max(env(safe-area-inset-top,0px),20px);padding:0;visibility:hidden}
+ .hind{height:max(env(safe-area-inset-bottom,0px),16px)}.hind::after{display:none}
+ .tabbar{top:auto;bottom:calc(max(env(safe-area-inset-bottom,0px),12px) + 8px);left:16px;right:16px;width:auto}
+ .home-ind{display:none}
+}
 </style>
 <style>body{margin:0}img{max-width:none}</style>
 </head>
@@ -476,6 +480,9 @@ root.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-back
    if(k==='amount'){const a=document.getElementById('amtv');if(a){a.textContent=money(+v);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump');}}
    return;}
  act(t.dataset.go);});
+// hide the tab bar while scrolling down, bring it back on scroll up
+let lastY=0;root.addEventListener('scroll',e=>{const el=e.target;if(!el.classList||!el.classList.contains('body'))return;const bar=el.parentElement.querySelector('.tabbar');if(!bar)return;const y=el.scrollTop,d=y-lastY;
+ if(y<24||d<-6)bar.classList.remove('hide');else if(d>6)bar.classList.add('hide');lastY=y;},true);
 document.getElementById('reset').addEventListener('click',()=>{clearTimeout(timer);toast=null;sheet=null;S=START();stack=['home'];render('fade');});
 render();
 const reTheme=()=>{const nf=isDark()?'assets/fig-dark/':'assets/fig/';if(nf!==F){F=nf;render();}};
