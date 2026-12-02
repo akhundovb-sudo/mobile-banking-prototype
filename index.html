@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Clickable iPhone prototype: mobile banking home screen and flows after sign-in.">
+<title>Mobile Banking Prototype</title>
+<style>
+/* Layout: one iPhone (393×852) centred, restart link beside it. Values and tokens taken 1:1 from the Figma design system. Single light look by design. */
+:root{
+  --page:#ECECE8;
+  --canvas:#F3F3F5; --surface:#FFFFFF; --subtle:#F4F4F4; --border:#EFF0F1;
+  --text:#191C1F; --text2:#505A63; --muted:#626970; --track:#DFE0E3;
+  --brand:#2B6FD6; --brand-fg:#1A5FB4; --brand-soft:#E8F2FD; --btn2:#EFEFF0;
+  --ok-bg:#C6FFC7; --ok-fg:#006E2C; --warn-bg:#FFEFD6; --warn-fg:#423000; --warn-tile:#FFDEA3; --warn-sub:#5C4200;
+  --glass:rgba(255,255,255,.6); --glass-strong:rgba(255,255,255,.85); --glass-stroke:rgba(255,255,255,.8); --sheet-bg:#F7F8F7;
+  --bezel:#28292A;
+  --card:rgba(255,255,255,.6); --card-stroke:rgba(255,255,255,.8); --card-hi:rgba(255,255,255,.7); --kyc-bg:rgba(255,239,214,.75); --kyc-stroke:#FFDEA3; --raised:#FFFFFF; --tile:#EDEDEF; --short:#EDEDEF; --chip:rgba(255,255,255,.6); --chip-on:#E8F2FD;
+  --sec-btn-bg:#FFFFFF; --sec-btn-fg:#28292A; --sheet:rgba(255,255,255,.85); --glass-sel:rgba(0,0,0,.06); --ring:transparent;
+  --ill-blue:#C0E0FF; --ill-mint:#D0F3E2; --ill-lavender:#DBD2FA; --ill-peach:#FFD9D3; --hero-base:#EDEDEF;
+  --fade0:rgba(243,243,245,0); --pressed:#F2F2F3;
+  --light-core:rgba(255,255,255,.95); --light-mid:rgba(255,255,255,.55); --amb:rgba(255,255,255,.55); --shine:rgba(255,255,255,.9);
+  --font:"SF Pro Text",-apple-system,system-ui,BlinkMacSystemFont,"Helvetica Neue",sans-serif; --font-d:"SF Pro Display",-apple-system,system-ui,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#050607;--canvas:#0E1013;--surface:#1B1E21;--subtle:#33373C;--border:#24272B;--text:#FFFFFF;--text2:#C9C9CD;--muted:#9AA3AB;--track:#33373C;--brand-fg:#8CC2FF;
+  --brand-soft:#0F2B4A;--btn2:#2A2D31;--ok-bg:#0B2E1A;--ok-fg:#7EE2A0;--warn-bg:#3A2C0A;--warn-fg:#FFE6B0;--warn-tile:#4D3A0F;--warn-sub:#FFD98A;
+  --glass:rgba(42,45,49,.6);--glass-strong:rgba(27,30,33,.85);--glass-stroke:rgba(255,255,255,.06);
+  --card:rgba(42,45,49,.6);--card-stroke:rgba(255,255,255,.06);--card-hi:rgba(255,255,255,.06);--kyc-bg:rgba(77,59,15,.55);--kyc-stroke:#4D3A0F;--raised:#26292D;--tile:#33373C;--short:#33373C;--chip:rgba(42,45,49,.6);--chip-on:#0F2B4A;
+  --sec-btn-bg:#1B1E21;--sec-btn-fg:#F2F2F3;--sheet:rgba(27,30,33,.85);--glass-sel:rgba(255,255,255,.1);--ring:rgba(143,181,255,.18);
+  --ill-blue:#15324D;--ill-mint:#133A2F;--ill-lavender:#2B2552;--ill-peach:#4A2721;--hero-base:#1B1E21;
+  --fade0:rgba(14,16,19,0);--pressed:rgba(255,255,255,.06);--light-core:rgba(170,205,255,.55);--light-mid:rgba(120,160,255,.22);--amb:rgba(110,150,255,.18);--shine:rgba(200,220,255,.45);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#050607;--canvas:#0E1013;--surface:#1B1E21;--subtle:#33373C;--border:#24272B;--text:#FFFFFF;--text2:#C9C9CD;--muted:#9AA3AB;--track:#33373C;--brand-fg:#8CC2FF;
+  --brand-soft:#0F2B4A;--btn2:#2A2D31;--ok-bg:#0B2E1A;--ok-fg:#7EE2A0;--warn-bg:#3A2C0A;--warn-fg:#FFE6B0;--warn-tile:#4D3A0F;--warn-sub:#FFD98A;
+  --glass:rgba(42,45,49,.6);--glass-strong:rgba(27,30,33,.85);--glass-stroke:rgba(255,255,255,.06);
+  --card:rgba(42,45,49,.6);--card-stroke:rgba(255,255,255,.06);--card-hi:rgba(255,255,255,.06);--kyc-bg:rgba(77,59,15,.55);--kyc-stroke:#4D3A0F;--raised:#26292D;--tile:#33373C;--short:#33373C;--chip:rgba(42,45,49,.6);--chip-on:#0F2B4A;
+  --sec-btn-bg:#1B1E21;--sec-btn-fg:#F2F2F3;--sheet:rgba(27,30,33,.85);--glass-sel:rgba(255,255,255,.1);--ring:rgba(143,181,255,.18);
+  --ill-blue:#15324D;--ill-mint:#133A2F;--ill-lavender:#2B2552;--ill-peach:#4A2721;--hero-base:#1B1E21;
+  --fade0:rgba(14,16,19,0);--pressed:rgba(255,255,255,.06);--light-core:rgba(170,205,255,.55);--light-mid:rgba(120,160,255,.22);--amb:rgba(110,150,255,.18);--shine:rgba(200,220,255,.45);color-scheme:dark}
+html,body{height:100%}
+body{background:var(--page);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+img{display:block}
+.stage{display:flex;gap:32px;align-items:flex-start;justify-content:center;padding-block:32px}
+.side{flex:none;padding-top:8px}
+.reset{font-size:15px;color:var(--brand-fg);font-weight:600}
+@media (max-width:640px){.stage{flex-direction:column;align-items:center;gap:12px;padding-block:16px}}
+@media (max-width:449px){.phone{transform:scale(calc((100vw - 32px)/417));transform-origin:top center;margin-bottom:calc((100vw - 32px)/417*876px - 876px)}}
+
+/* type scale (iOS styles from Figma) */
+.t1,.lt,.t2{font-family:var(--font-d)}
+.t1{font-size:28px;line-height:36px;letter-spacing:.38px;font-weight:600}
+.lt{font-size:34px;line-height:40px;letter-spacing:.4px;font-weight:600}
+.t2{font-size:22px;line-height:28px;letter-spacing:-.26px;font-weight:600}
+.hl{font-size:17px;line-height:24px;letter-spacing:-.4px;font-weight:600}
+.b1{font-size:16px;line-height:24px;letter-spacing:-.32px}
+.b2{font-size:15px;line-height:20px;letter-spacing:-.23px}
+.fn{font-size:13px;line-height:20px;letter-spacing:-.08px}
+.c1{font-size:12px;line-height:16px;font-weight:500}
+.sb{font-weight:600}.sec{color:var(--text2)}.mut{color:var(--muted)}
+
+/* phone */
+.phone{width:417px;height:876px;flex:none;border:12px solid var(--bezel);border-radius:60px;background:var(--canvas);overflow:hidden;position:relative;box-shadow:0 30px 60px -24px rgba(0,0,0,.35)}
+.screen{position:relative;width:393px;height:852px;border-radius:48px;overflow:hidden;background:var(--canvas)}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--canvas)}
+:root{--ios:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.32,.64,1)}
+.view{will-change:transform}
+.view::after{content:"";position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:60;transition:opacity .5s var(--ios)}
+.view.push-in{animation:pushIn .5s var(--ios) both;box-shadow:-8px 0 24px rgba(0,0,0,.08);z-index:2}
+.view.push-out{animation:pushOut .5s var(--ios) both;z-index:1}
+.view.push-out::after{opacity:.1}
+.view.pop-in{animation:popIn .5s var(--ios) both;z-index:1}
+.view.pop-in::after{animation:dimOut .5s var(--ios) both}
+.view.pop-out{animation:popOut .5s var(--ios) both;box-shadow:-8px 0 24px rgba(0,0,0,.08);z-index:2}
+.view.fade-in{animation:fadeIn .25s ease-out both;z-index:2}
+@keyframes pushIn{from{transform:translateX(100%)}}
+@keyframes pushOut{to{transform:translateX(-30%)}}
+@keyframes popIn{from{transform:translateX(-30%)}}
+@keyframes popOut{to{transform:translateX(100%)}}
+@keyframes dimOut{from{opacity:.1}to{opacity:0}}
+@keyframes fadeIn{from{opacity:0}}
+/* press feedback */
+.press{transition:transform .2s var(--ios),opacity .2s}
+.press:active{transform:scale(.97)}
+.btn{transition:transform .2s var(--ios),opacity .15s}
+.btn:active{transform:scale(.97);opacity:.85}
+
+button.row{position:relative;isolation:isolate}
+button.row::before{content:"";position:absolute;inset:4px;border-radius:16px;background:var(--pressed);opacity:0;z-index:-1;transition:opacity .15s ease-out}
+button.row:active::before{opacity:1}
+.glass{transition:transform .2s var(--ios)}
+button.glass:active{transform:scale(.92)}
+.tab{transition:background-color .25s,color .25s}
+/* selection */
+.chip{transition:background-color .2s,color .2s,box-shadow .2s,transform .2s var(--ios)}
+.chip:active{transform:scale(.95)}
+.chip.on{border:0;box-shadow:inset 0 0 0 1.5px var(--brand)}
+.opt{transition:transform .2s var(--ios)}
+.opt:active{transform:scale(.98)}
+.opt .radio{position:relative;transition:border-color .2s}
+.opt .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--brand);transform:scale(0);transition:transform .3s var(--spring)}
+.opt.on .radio{border-color:var(--brand)}
+.opt.on .radio::after{transform:scale(1)}
+.lt.bump{animation:bump .3s var(--spring)}
+@keyframes bump{50%{transform:scale(1.04)}}
+/* living illustrations */
+.hero.float img{animation:float 3.2s ease-in-out infinite}
+.view.entering .hero.float img{animation:heroObj .9s cubic-bezier(.16,1,.3,1) .1s both,float 3.2s ease-in-out 1s infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+
+@media (prefers-reduced-motion:reduce){
+ @keyframes pushIn{from{opacity:0}} @keyframes pushOut{to{opacity:0}} @keyframes popIn{from{opacity:0}} @keyframes popOut{to{opacity:0}}
+ @keyframes up{from{opacity:0}} @keyframes down{to{opacity:0}} @keyframes drop{from{opacity:0}} @keyframes rise{to{opacity:0}}
+ .view.push-in,.view.push-out,.view.pop-in,.view.pop-out{animation-duration:.2s}
+ .press:active,.btn:active,.chip:active,.opt:active,button.glass:active{transform:none}
+ .hero.float img,.lt.bump{animation:none}}
+.status{display:flex;align-items:center;justify-content:center;padding:21px 24px 19px;gap:154px;flex:none;height:62px}
+.status .half{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:22px}
+.status .time{font-size:17px;line-height:22px;font-weight:600;padding-top:1.5px}
+.navbar{display:flex;align-items:center;padding:4px 16px 8px;flex:none}
+.glass{width:44px;height:44px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-stroke);box-shadow:0 8px 12px rgba(0,0,0,.08),inset 0 1px 1px rgba(255,255,255,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;flex:none}
+.body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 16px 16px;display:flex;flex-direction:column;gap:24px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.body>*{flex:none}
+.actions{display:flex;flex-direction:column;gap:4px;padding:12px 16px 0;flex:none}
+.hind{height:34px;flex:none;position:relative}
+.hind::after{content:"";position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:144px;height:5px;border-radius:100px;background:var(--text)}
+.home-ind{position:absolute;left:0;right:0;bottom:0;z-index:30;pointer-events:none}
+
+/* buttons */
+.btn{height:56px;border-radius:999px;background:var(--brand);color:#fff;font-size:16px;line-height:24px;letter-spacing:-.32px;font-weight:600;width:100%;display:flex;align-items:center;justify-content:center;padding:0 24px;border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 3px rgba(43,111,214,.08),inset 0 1px 1px rgba(255,255,255,.45)}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:transparent;color:var(--brand-fg);border-color:transparent;box-shadow:none}
+.btn.md{height:48px;font-size:15px;line-height:20px;letter-spacing:-.23px;padding:0 20px}
+.btn.sec2{height:48px;background:var(--sec-btn-bg);color:var(--sec-btn-fg);font-size:15px;line-height:20px;letter-spacing:-.23px;border:0;box-shadow:0 2px 3px rgba(0,0,0,.08),inset 0 1px 1px rgba(255,255,255,.7)}
+
+/* blocks */
+.heading{display:flex;flex-direction:column;gap:4px}
+.stack{display:flex;flex-direction:column}
+.card{background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px}
+.group{background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.group.py{padding:4px 0}
+.row{display:flex;align-items:center;gap:12px;height:68px;padding:0 12px;width:100%;flex:none}
+.row.one{height:64px}
+.tile40{width:40px;height:40px;border-radius:12px;background:var(--tile);display:grid;place-items:center;flex:none;overflow:hidden}
+.tile40 img.i{width:24px;height:24px}
+.tile40 img.p{width:40px;height:40px;border-radius:20px}
+.row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.divider{height:1px;background:var(--border);margin-left:64px;flex:none}
+.hero{height:200px;border-radius:24px;position:relative;overflow:hidden;flex:none;background:var(--hero-base);isolation:isolate}
+.hero .fill{position:absolute;inset:0;background:linear-gradient(151deg,var(--ill-blue) 0%,var(--g2) 100%)}
+.hero img{z-index:1}
+/* "magic light": colour blooms out of the object as soft light, a shine passes, then a faint aurora keeps drifting */
+.hero .aura{position:absolute;border-radius:50%;pointer-events:none;will-change:transform,opacity}
+.hero .a1{left:50%;top:55%;width:260px;height:260px;margin:-130px 0 0 -130px;background:radial-gradient(circle,var(--light-core) 0%,var(--light-mid) 35%,transparent 68%);opacity:0}
+.hero .a2{left:50%;top:55%;width:420px;height:300px;margin:-150px 0 0 -210px;background:radial-gradient(closest-side,var(--g2),transparent);opacity:0}
+.hero .amb{width:240px;height:240px;background:radial-gradient(closest-side,var(--amb),transparent);opacity:.7;animation:drift 9s ease-in-out infinite alternate}
+.hero .amb.x{left:-60px;top:-90px}
+.hero .amb.y{right:-70px;bottom:-110px;animation-duration:11s;animation-direction:alternate-reverse}
+.hero .shine{position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,var(--shine) 50%,transparent 58%);transform:translateX(-70%);opacity:0;pointer-events:none;mix-blend-mode:soft-light}
+.view.entering .hero .fill{animation:fillIn 1.1s cubic-bezier(.23,1,.32,1) .2s both}
+.view.entering .hero .a1{animation:bloom 1.3s cubic-bezier(.16,1,.3,1) .12s both}
+.view.entering .hero .a2{animation:bloomWide 1.6s cubic-bezier(.16,1,.3,1) .22s both}
+.view.entering .hero .amb{animation:ambIn 1.4s ease-out .5s both,drift 9s ease-in-out 1.9s infinite alternate}
+.view.entering .hero .amb.y{animation:ambIn 1.4s ease-out .7s both,drift 11s ease-in-out 2.1s infinite alternate-reverse}
+.view.entering .hero .shine{animation:sweep 1.1s cubic-bezier(.45,0,.2,1) .55s both}
+.view.entering .hero img{animation:heroObj .9s cubic-bezier(.16,1,.3,1) .1s both}
+@keyframes fillIn{from{opacity:0;transform:scale(1.08)}}
+@keyframes bloom{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(1.9)}}
+@keyframes bloomWide{0%{opacity:0;transform:scale(.3)}40%{opacity:.9}100%{opacity:0;transform:scale(1.6)}}
+@keyframes ambIn{from{opacity:0}to{opacity:.7}}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,40px) scale(1.25)}}
+@keyframes sweep{0%{opacity:0;transform:translateX(-70%)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateX(70%)}}
+@keyframes heroObj{0%{opacity:0;transform:scale(.94) translateY(8px);filter:brightness(1.6) blur(6px)}60%{filter:brightness(1.15) blur(0)}100%{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){
+ @keyframes fillIn{from{opacity:0}} @keyframes heroObj{from{opacity:0}}
+ .view.entering .hero .fill,.view.entering .hero img{animation-duration:.25s}
+ .hero .a1,.hero .a2,.hero .shine{display:none} .hero .amb{animation:none!important}}
+.hero img{position:absolute;left:-8.14%;top:-8.14%;width:116.28%;height:116.28%;max-width:none}
+.hero.bottom img{top:auto;bottom:0}
+.facts{display:flex;gap:8px}
+.fact{flex:1;min-width:0;background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.badge{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand-fg);font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;flex:none}
+.badge.ok{background:var(--ok-bg);color:var(--ok-fg)}
+
+/* home */
+.hbody{padding:4px 16px 120px}
+.hhead{display:flex;align-items:center;gap:8px;height:48px}
+.hhead .sp{flex:1}
+.avatar{font-size:17px;line-height:24px;font-weight:600;letter-spacing:-.4px}
+.tiles{display:flex;gap:12px}
+.itile{flex:1;min-width:0;position:relative;overflow:hidden;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:16px;background:var(--glass);border:1px solid var(--glass-stroke);box-shadow:inset 0 1px 1px rgba(255,255,255,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.itile .glow{position:absolute;top:-51px;right:-61px;width:223px;height:185px;pointer-events:none}
+.itile .glow img{position:absolute;inset:-30.27% -25.11%;width:150.22%;height:160.54%;max-width:none}
+.itile .top{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.itile .top img.l{width:48px;height:48px;border-radius:28px;box-shadow:0 0 0 1.5px var(--ring)}
+.itile .txt,.itile .facts2{position:relative;display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.kyc{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:20px;background:var(--kyc-bg);border:1px solid var(--kyc-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.kyc .r{display:flex;align-items:center;gap:12px}
+.kyc .t{width:40px;height:40px;border-radius:12px;background:var(--warn-tile);display:grid;place-items:center;flex:none}
+.kyc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.kyc .h{color:var(--warn-fg);font-weight:600}
+.kyc .d{color:var(--warn-sub)}
+.wcard{padding:16px;display:flex;flex-direction:column;gap:16px}
+.wcard .r{display:flex;align-items:center;gap:12px;width:100%}
+.wcard .r img.w{width:56px;height:56px;border-radius:32.67px;box-shadow:0 0 0 1.75px var(--ring)}
+.wcard .r .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wcard hr{border:0;height:1px;background:var(--border);margin:0}
+.shorts{display:flex;gap:8px}
+.short{flex:1;min-width:0;height:44px;border-radius:999px;background:var(--short);display:flex;align-items:center;gap:8px;padding:0 16px 0 12px}
+.short img{width:20px;height:20px}
+.tabbar{position:absolute;left:16px;width:361px;top:764px;height:60px;border-radius:999px;padding:4px;display:flex;background:var(--glass);border:1px solid var(--glass-stroke);box-shadow:0 8px 12px rgba(0,0,0,.08),inset 0 1px 1px rgba(255,255,255,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:20}
+.tab{flex:1;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;line-height:12px;font-weight:500}
+.tab img{width:24px;height:24px}
+.tab.on{background:var(--glass-sel);color:var(--brand-fg)}
+.fade{position:absolute;left:0;right:0;bottom:0;height:152px;background:linear-gradient(var(--fade0),var(--canvas) 55%);pointer-events:none;z-index:10}
+
+/* steps, options, chips */
+.step{display:flex;align-items:center;gap:12px;height:32px;width:100%}
+.ind{width:24px;height:24px;border-radius:999px;display:grid;place-items:center;flex:none;font-size:12px;line-height:16px;font-weight:500}
+.step.done .ind{background:var(--brand)}
+.step.cur .ind{border:2px solid var(--brand);color:var(--brand-fg)}
+.step.up .ind{border:2px solid var(--track);color:var(--muted)}
+.step p{flex:1}
+.step.cur p{font-weight:600}
+.step.up p{color:var(--muted)}
+.progress{display:flex;gap:4px}
+.progress i{flex:1;height:4px;border-radius:2px;background:var(--track)}
+.progress i.on{background:var(--brand)}
+.opt{display:flex;gap:12px;align-items:center;padding:16px;width:100%;background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px}
+.opt .radio{width:24px;height:24px;border-radius:999px;border:2px solid var(--track);flex:none}
+.opt .tx{flex:1;display:flex;flex-direction:column;gap:4px}
+.amount{padding:16px;display:flex;flex-direction:column;gap:4px}
+.amount input{font:inherit;border:0;outline:0;background:transparent;width:100%;padding:0;color:var(--text)}
+.chips{display:flex;gap:8px}
+.chips.q{gap:6px}
+.chip{flex:1;min-width:0;height:40px;padding:0 8px;border-radius:999px;background:var(--chip);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.chip.on{background:var(--chip-on);border:1.5px solid var(--brand);color:var(--brand-fg);font-weight:600}
+.summary{padding:20px 20px 8px;border-radius:28px}
+.summary .p{display:flex;align-items:center;gap:12px}
+.summary .p img{width:40px;height:40px;border-radius:28px}
+.summary .p .n{flex:1}
+.summary .amt{padding:20px 0;display:flex;flex-direction:column;gap:4px}
+.summary .kv{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--border)}
+.summary .kv .k{flex:1}
+.status-card{display:flex;align-items:center;gap:12px;padding:16px}
+
+/* sheet + toast */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:40;animation:fade .35s var(--ios)}
+@keyframes fade{from{opacity:0}}
+.dim.closing{animation:fadeOutK .3s var(--ios) forwards}
+.sheet-wrap.closing{animation:down .3s var(--ios) forwards}
+@keyframes fadeOutK{to{opacity:0}}
+@keyframes down{to{transform:translateY(100%)}}
+.sheet-wrap{position:absolute;left:0;right:0;bottom:0;padding:8px;z-index:41;animation:up .5s var(--ios)}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet{border-radius:40px;padding:8px 16px 24px;display:flex;flex-direction:column;align-items:center;gap:16px;background:var(--sheet);border:1px solid var(--glass-stroke);box-shadow:0 8px 12px rgba(0,0,0,.08),inset 0 1px 1px var(--glass-stroke);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.grab{width:36px;height:4px;border-radius:4px;background:var(--border)}
+.sheet .content{width:100%;padding-top:8px;display:flex;flex-direction:column;gap:4px}
+.sheet .unlocks{background:var(--raised);border-radius:16px;padding:2px 0;margin-top:12px}
+.sheet .acts{width:100%;display:flex;flex-direction:column;gap:8px}
+.toast{position:absolute;top:56px;left:12px;right:12px;z-index:50;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:24px;background:var(--glass-strong);border:1px solid var(--glass-stroke);box-shadow:0 8px 24px rgba(0,0,0,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:drop .6s var(--spring);width:auto}
+.toast:active{transform:scale(.97)}
+.toast.out{animation:rise .3s var(--ios) forwards}
+@keyframes drop{from{transform:translateY(-160%) scale(.9);opacity:0}}
+@keyframes rise{to{transform:translateY(-160%);opacity:0}}
+.toast .tx{flex:1;display:flex;flex-direction:column}
+</style>
+<style>body{margin:0}img{max-width:none}</style>
+</head>
+<body>
+
+
+<div class="stage">
+  <div class="phone"><div class="screen" id="root"></div></div>
+  <div class="side"><button class="reset" id="reset">Restart</button></div>
+</div>
+
+<script>
+const isDark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;};
+let F=isDark()?'assets/fig-dark/':'assets/fig/';
+const I=(n,cls='i')=>`<img class="${cls}" src="${F}${n}" alt="">`;
+const STATUS=()=>`<div class="status"><div class="half"><span class="time">9:41</span></div><div class="half"><img src="${F}cell.svg" width="19.2" height="12.226" alt=""><img src="${F}wifi.svg" width="17.142" height="12.328" alt=""><img src="${F}battery.svg" width="27.328" height="13" alt=""></div></div>`;
+const NAV=()=>`<div class="navbar"><button class="glass" data-back aria-label="Back"><img src="${F}chevron-left.svg" width="24" height="24" alt=""></button></div>`;
+const HIND=`<div class="hind"></div>`;
+const TINT={suitcase:'lavender',house:'mint',clock:'peach',idcard:'mint',shield:'mint',plane:'lavender',wallet:'mint',cards:'lavender',store:'peach'};
+const hero=(k,zoom,cls='')=>`<div class="hero ${k==='wallet'?'bottom':''} ${cls}" style="--g2:var(--ill-${TINT[k]})"><div class="fill"></div><div class="aura a2"></div><div class="aura a1"></div><img src="assets/${k}.png" alt="" ${zoom?`style="left:${-(zoom-1)/2*100}%;top:${-(zoom-1)/2*100}%;width:${zoom*100}%;height:${zoom*100}%"`:''}></div>`;
+// list row: icon = svg name | {png} ; desc optional ; go optional ; chev
+const row=(icon,title,desc,go,chev)=>{const ic=icon.endsWith('.png')?`<div class="tile40">${I(icon,'p')}</div>`:`<div class="tile40">${I(icon)}</div>`;
+ const tag=go?'button':'div';
+ return `<${tag} class="row ${desc?'':'one'}" ${go?`data-go="${go}"`:''}>${ic}<div class="tx"><p class="b2 sb">${title}</p>${desc?`<p class="fn sec">${desc}</p>`:''}</div>${chev?`<img src="${F}chevron-row.svg" width="20" height="20" alt="">`:''}</${tag}>`;};
+const group=(rows,dividers)=>`<div class="group">${rows.join(dividers?'<div class="divider"></div>':'')}</div>`;
+const heading=(t,s,cls='t1')=>`<div class="heading"><p class="${cls}">${t}</p>${s?`<p class="b1 sec">${s}</p>`:''}</div>`;
+const section=(t,inner)=>`<div class="stack" style="gap:12px"><p class="hl">${t}</p>${inner}</div>`;
+const money=n=>'$'+Number(n).toLocaleString('en-US');
+const btn=(label,go,cls='')=>`<button class="btn ${cls}" data-go="${go}">${label}</button>`;
+const page=(body,acts)=>STATUS()+NAV()+`<div class="body">${body}</div>`+(acts?`<div class="actions">${acts}</div>`:'<div style="flex:none;height:0"></div>')+HIND;
+
+const START=()=>({loan:'lifestyle',amount:{lifestyle:1200,emergency:400},term:{lifestyle:6,emergency:2},kyc:false,goal:null,saved:null,submitted:null,wallet:false,purpose:'planned',repay:12});
+let S=START(); let stack=['home']; let sheet=null; let toast=null; let timer=null;
+
+const LOAN={lifestyle:{name:'Lifestyle Loan',sub:'For planned and bigger purchases',amount:'Up to $2,500',term:'Up to 12 months',terms:[3,6,9,12],quick:[500,1000,1200,2500],img:'suitcase',icon:'loan-lifestyle.png',purpose:'Planned purchase',kicker:'Something planned'},
+ emergency:{name:'Emergency Loan',sub:'For urgent, unexpected expenses',amount:'Flexible amount',term:'Up to 4 months',terms:[1,2,3,4],img:'clock',icon:'loan-emergency.png',purpose:'Urgent expense',kicker:'Something urgent'}};
+const GOAL={lifestyle:'Lifestyle Loan application',emergency:'Emergency Loan application',wallet:'Your wallet',card:'Credit Card application',business:'Business Loan application'};
+
+function step(state,n,label){return `<div class="step ${state}"><div class="ind">${state==='done'?`<img src="${F}check.svg" width="16" height="16" alt="">`:n}</div><p class="b2">${label}</p></div>`;}
+function savedCard(){const k=S.saved,L=LOAN[k],d=S.kyc;
+ return `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:2px"><p class="c1 sec">${L.name} · saved</p><p style="font-size:17px;font-weight:600">${money(S.amount[k])} · ${S.term[k]} months · Example</p></div><span class="badge">${d?2:1} of 3</span></div>
+  <div style="height:1px;background:var(--border)"></div>
+  ${step('done',1,'Loan details')}${step(d?'done':'cur',2,'Verify your identity')}${step(d?'cur':'up',3,'Review and submit')}
+  ${btn(d?'Continue: review and submit':'Continue: verify identity',d?'review':'verify','md')}
+  <p class="fn sec" style="letter-spacing:0">Your application is saved. Identity check also unlocks your wallet.</p></div>`;}
+
+function tabbar(on){const t=[['home','Home','home'],['money','Loans',null],['transfer','Payments',null],['person','Profile',null]];
+ return `<nav class="tabbar">${t.map(([i,l,g])=>{const active=on===g;const src=i==='home'?(active?'home-on.svg':'home.svg'):i==='money'?(active?'money-tab.svg':'money-off.svg'):i+'.svg';
+  return g?`<button class="tab ${active?'on':''}" data-tab="${g}"><img src="${F}${src}" alt="">${l}</button>`:`<div class="tab"><img src="${F}${src}" alt="">${l}</div>`;}).join('')}</nav>`;}
+
+const SCREENS={
+home(){const savedOn=S.saved&&!S.submitted;
+ return STATUS()+`<div class="body hbody">
+ <div class="hhead"><div class="glass avatar">A</div><div class="sp"></div><div class="glass">${I('chat.svg')}</div><div class="glass">${I('bell.svg')}</div></div>
+ ${savedOn?savedCard():''}
+ <div class="stack" style="gap:16px">
+  <p class="t1">${savedOn?'Need something else?':'What do you need money for?'}</p>
+  <div class="stack" style="gap:12px">
+   <div class="tiles">${['lifestyle','emergency'].map(k=>{const L=LOAN[k];return `<button class="itile press" data-go="loan:${k}"><div class="glow"><img src="${F}glow-${k}.svg" alt=""></div><div class="top"><img class="l" src="${F}${L.icon}" alt=""><img src="${F}chevron-dark.svg" width="20" height="20" alt=""></div><div class="txt"><p class="c1 sec">${L.kicker}</p><p class="hl">${L.name}</p></div><div class="facts2"><p class="fn sb">${L.amount}</p><p class="fn sec">${L.term}</p></div></button>`;}).join('')}</div>
+   <button class="btn sec2" data-go="hmc1">Not sure? Help me choose</button>
+  </div>
+ </div>
+ ${S.kyc||savedOn?'':`<div class="kyc"><div class="r"><div class="t"><img src="${F}passport24.svg" width="24" height="24" alt=""></div><div class="tx"><p class="b2 h">Verify once for loans and your wallet</p><p class="fn d">Takes a photo of your ID and a quick selfie</p></div></div><button class="btn sec2" data-go="verify">Verify now</button></div>`}
+ <div class="card wcard">
+  <button class="r" data-go="${S.wallet?'walletReady':'wallet'}"><img class="w" src="${F}wallet-icon.png" alt=""><div class="tx"><p class="hl">Wallet</p><p class="fn sec">${S.wallet?'Ready for your first payment':'Bills, parking and fines in one place'}</p></div><img src="${F}chevron-dark.svg" width="20" height="20" alt=""></button>
+  <hr>
+  <div class="shorts">${[['car.svg','Parking'],['invoice.svg','Fines'],['utility.svg','Bills']].map(([i,l])=>`<button class="short press" data-go="${S.wallet?'walletReady':'wallet'}"><img src="${F}${i}" alt=""><p class="b2 sb">${l}</p></button>`).join('')}</div>
+ </div>
+ <div class="stack" style="gap:12px"><p class="hl">More products</p><div class="group py">${row('card.svg','Credit Card','Apply right in the app','card',1)}${row('business.svg','For your business','Business Loan · Business Credit Line','business',1)}</div></div>
+ <div class="group py">${row('person-add.svg','Invite friends','Share the app with people you know',null,1)}</div>
+ </div><div class="fade"></div>${tabbar('home')}<div class="home-ind">${HIND}</div>`;},
+
+loans(){return STATUS()+`<div class="body">
+ <div class="stack"><p class="lt">Loans</p></div>
+ <div class="stack" style="gap:12px"><p class="c1 sec">PERSONAL</p>${group([row('store.svg','Lifestyle Loan','Planned purchases · up to $2,500','loan:lifestyle',1),row('timer.svg','Emergency Loan','Urgent expenses · up to 4 months','loan:emergency',1)],1)}</div>
+ <div class="stack" style="gap:12px"><p class="c1 sec">CARDS</p>${group([row('card.svg','Credit Card','Apply in the app','card',1)])}</div>
+ <div class="stack" style="gap:12px"><p class="c1 sec">FOR BUSINESS</p>${group([row('business.svg','Business Loan','','businessLoan',1),row('business.svg','Business Credit Line','','businessLoan',1)],1)}</div>
+ </div>${tabbar('loans')}<div class="home-ind">${HIND}</div>`;},
+
+hmc1(){return page(`<div class="stack" style="gap:8px"><div class="progress"><i class="on"></i><i></i></div><p class="fn sec">Step 1 of 2</p></div>
+ <div class="stack" style="gap:16px">${heading('What is the money for?',"Pick one. We'll suggest the loan that fits.")}
+ <div class="stack" style="gap:12px">${[['planned','Something planned','A trip, a phone, home'],['urgent','Something urgent','Unexpected expenses']].map(([v,t,d])=>`<button class="opt ${S.purpose===v?'on':''}" data-set="purpose:${v}"><span class="radio"></span><div class="tx"><p class="b1 sb">${t}</p><p class="fn sec">${d}</p></div></button>`).join('')}</div></div>`,btn('Next','hmc2'));},
+hmc2(){return page(`<div class="stack" style="gap:8px"><div class="progress"><i class="on"></i><i class="on"></i></div><p class="fn sec">Step 2 of 2</p></div>
+ <div class="stack" style="gap:16px">${heading('How long do you want to repay?','This helps us match the right loan.')}
+ <div class="stack" style="gap:12px">${[[4,'Up to 4 months'],[12,'Up to 12 months']].map(([v,t])=>`<button class="opt ${S.repay===v?'on':''}" data-set="repay:${v}"><span class="radio"></span><div class="tx"><p class="b1 sb">${t}</p></div></button>`).join('')}</div></div>`,btn('See my match','match'));},
+match(){const k=(S.purpose==='urgent'||S.repay===4)?'emergency':'lifestyle';const o=k==='lifestyle'?'emergency':'lifestyle';const L=LOAN[k];
+ const why=k==='lifestyle'?"You're planning a purchase and want a longer repayment period.":"You need money for something urgent and want to repay quickly.";
+ return page(`${hero(k==='lifestyle'?'house':'clock')}<div class="stack" style="gap:16px">${heading(L.name+' fits you',why)}
+ <button class="card press" data-go="loan:${k}" style="padding:16px;display:flex;flex-direction:column;gap:16px;width:100%"><div style="display:flex;align-items:center;gap:12px;width:100%"><img src="${F}${L.icon}" width="40" height="40" style="border-radius:28px" alt=""><div style="flex:1;display:flex;flex-direction:column"><p class="hl">${L.name}</p><p class="fn sec">${L.sub}</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></div>
+ <div class="facts" style="width:100%">${[['Amount',L.amount],['Term',L.term]].map(([a,b])=>`<div class="fact" style="background:var(--subtle);border-radius:16px;padding:12px"><p class="fn sec">${a}</p><p class="b2 sb">${b}</p></div>`).join('')}</div></button></div>`,
+ btn('Apply','amount:'+k)+btn('See '+LOAN[o].name+' instead','loan:'+o,'ghost'));},
+
+loan(k){const L=LOAN[k];return page(`${hero(L.img)}<div class="stack" style="gap:16px">${heading(L.name,L.sub)}
+ <div class="facts"><div class="fact"><p class="fn sec">Amount</p><p class="hl">${L.amount}</p></div><div class="fact"><p class="fn sec">Term</p><p class="hl">${L.term}</p></div></div></div>
+ ${section("What you'll need",`<div class="group">${row('shield.svg','Identity document','Verify once, before the application is sent')}</div>`)}`,btn('Apply','amount:'+k));},
+amount(k){S.loan=k;const L=LOAN[k];
+ const val=k==='lifestyle'?`<p class="lt" id="amtv">${money(S.amount[k])}</p>`:`<input id="amt" class="lt" inputmode="numeric" aria-label="Amount" value="${money(S.amount[k])}">`;
+ return page(`<div class="stack" style="gap:12px">${heading('How much do you need?',k==='lifestyle'?'Lifestyle Loan · up to $2,500':'Emergency Loan · up to 4 months')}
+ <div class="card amount"><p class="fn sec">Amount</p>${val}${k==='emergency'?'<p class="fn sec">Enter the amount you need</p>':''}</div>
+ ${k==='lifestyle'?`<div class="chips q">${L.quick.map(v=>`<button class="chip b2 ${S.amount[k]===v?'on':''}" data-set="amount:${v}">${money(v)}</button>`).join('')}</div>`:''}</div>
+ <div class="stack" style="gap:12px"><p class="hl">Term</p><div class="chips">${L.terms.map(t=>`<button class="chip b2 ${S.term[k]===t?'on':''}" data-set="term:${t}">${t} mo</button>`).join('')}</div><p class="fn sec">${k==='lifestyle'?'Example amounts and terms. Final terms come with the offer.':'Example terms. Final terms come with the offer.'}</p></div>`,btn('Continue','continueLoan'));},
+review(){const k=S.saved||S.loan;const L=LOAN[k];return page(`<div class="stack" style="gap:16px">${heading('Review and submit')}
+ <div class="card summary"><div class="p"><img src="${F}${L.icon}" alt=""><p class="hl n">${L.name}</p><button class="b2 sb" style="color:var(--brand-fg)" data-go="amount:${k}">Edit</button></div>
+ <div class="amt"><p class="lt">${money(S.amount[k])}</p><p class="b1 sec">for ${S.term[k]} months · Example</p></div>
+ <div class="kv b2"><p class="k sec">Purpose</p><p class="sb">${L.purpose}</p></div>
+ <div class="kv"><p class="k b2 sec">Identity</p><span class="badge ok">Verified</span></div>
+ <div class="kv"><p class="k b2 sb">Repayment schedule</p><img src="${F}chevron-24.svg" width="24" height="24" alt=""></div></div></div>`,btn('Submit application','submit'));},
+sent(){return page(`${hero('plane',0,'pop')}${heading('Application sent',"We'll notify you about the decision.")}
+ ${S.wallet?'':section('While you wait',`<div class="group">${row('card.svg','Open your wallet','Bills, parking and fines in one place','walletOpen',1)}</div>`)}`,btn('Back to Home','home!'));},
+
+verify(){const g=S.goal;return page(`<div class="stack" style="gap:16px">${heading('Verify once, unlock loans and your wallet','It takes three steps.')}
+ ${g?`<div class="card status-card"><span class="badge">Saved</span><p class="b2" style="flex:1">${GOAL[g]} saved. You'll return to it right after.</p></div>`:''}</div>
+ <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">${step('cur',1,'Photo of your ID')}${step('up',2,'Quick selfie')}${step('up',3,'We check it')}</div>`,btn('Start','checking'));},
+checking(){const g=S.goal;const L=g&&LOAN[g];
+ const t=g==='lifestyle'||g==='emergency'?`Your ${L.name} application stays saved`:g==='wallet'?'Opening your wallet stays saved':g?`Your ${GOAL[g]} stays saved`:'';
+ return page(`${hero('idcard',0,'float')}<div class="stack" style="gap:16px">${heading("We're checking your details","You can leave, we'll notify you.")}${t?`<div class="group">${row('check-24.svg',t)}</div>`:''}</div>`,btn('Back to Home','leaveChecking'));},
+verified(){const g=S.goal;const L=g&&LOAN[g];
+ const item=(g==='lifestyle'||g==='emergency')?row(g==='lifestyle'?'store.svg':'timer.svg',L.name,`${money(S.amount[g])} · ${S.term[g]} months · Example`):g==='wallet'?row('wallet-icon.png','Your wallet','Bills, parking and fines'):g==='card'?row('card.svg','Credit Card','Application saved'):g==='business'?row('business.svg','Business Loan','Application saved'):'';
+ return page(`${hero('shield',1.52,'pop')}<div class="stack" style="gap:16px">${heading("You're verified",'Pick up where you left off.')}${item?`<div class="group">${item}</div>`:''}</div>`,btn(g==='wallet'?'Open wallet':g?'Continue application':'Back to Home','resume'));},
+
+wallet(){return page(`${hero('wallet')}<div class="stack" style="gap:16px">${heading('Your everyday money in one place')}
+ ${group([row('utility.svg','Pay utility bills and fines'),row('car.svg','Pay for parking in a tap'),row('money.svg','Track everything in the app')],1)}</div>
+ <p class="fn sec">No balance or transactions are shown until you open it.</p>`,btn('Open wallet','walletOpen'));},
+walletReady(){return page(`${hero('wallet',0,'pop')}<div class="stack" style="gap:16px">${heading('Your wallet is ready','Make your first payment.')}
+ ${group([row('utility.svg','Pay a utility bill','','home!',1),row('car.svg','Pay for parking','','home!',1),row('invoice.svg','Pay a fine','','home!',1)],1)}</div>`,btn('Go to wallet','home!'));},
+
+card(){return page(`${hero('cards')}${heading('Credit Card','Apply right in the app')}
+ ${section("What you'll need",`<div class="group">${row('shield.svg','Identity document','Verify once, before the application is sent')}</div>`)}`,btn('Start application','startCard'));},
+business(){return page(`<div class="stack" style="gap:16px">${heading('Business financing','For business owners')}${group([row('business.svg','Business Loan','','businessLoan',1),row('business.svg','Business Credit Line','','businessLoan',1)],1)}</div>`);},
+businessLoan(){return page(`${hero('store')}${heading('Business Loan','Tell us about your business')}
+ ${section("What you'll need",group([row('shield.svg','Identity document'),row('business.svg','Business details')],1))}`,btn('Start application','startBusiness'));}
+};
+
+const SHEETS={
+ loan(){const k=S.loan,L=LOAN[k];return {text:'One identity check sends this application and unlocks:',rows:[row('money.svg','Your '+L.name,`${money(S.amount[k])} · ${S.term[k]} months · Example`),row('invoice.svg','Wallet','Bills, parking and fines'),row('card.svg','Credit Card','Apply right in the app')]};},
+ wallet(){return {text:'One identity check opens your wallet and unlocks:',rows:[row('invoice.svg','Your wallet','Bills, parking and fines'),row('money.svg','Lifestyle Loan','Up to $2,500 · up to 12 months'),row('money.svg','Emergency Loan','Flexible amount · up to 4 months')]};},
+ card(){return {text:'One identity check continues your Credit Card application and unlocks:',rows:[row('card.svg','Your Credit Card','Application saved'),row('invoice.svg','Wallet','Bills, parking and fines'),row('money.svg','Lifestyle and Emergency Loans','For planned and urgent expenses')]};}
+};
+
+const root=document.getElementById('root');
+function render(dir){const [s,arg]=stack[stack.length-1].split(':');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let html=SCREENS[s](arg);
+ if(sheet){const d=SHEETS[sheet]();html+=`<div class="dim" data-sheet-close></div><div class="sheet-wrap"><div class="sheet" role="dialog" aria-label="Verify once, use everywhere"><div class="grab"></div><div class="content"><p class="t2">Verify once, use everywhere</p><p class="b2 sec">${d.text}</p><div class="unlocks">${d.rows.join('')}</div></div><div class="acts">${btn('Verify now','sheetVerify')}${btn('Later','sheetLater','ghost')}</div></div></div>`;}
+ if(toast)html+=`<button class="toast" data-go="openVerified"><div class="tile40" style="background:var(--ok-bg)">${I('shield.svg')}</div><div class="tx"><p class="b2 sb">Identity verified</p><p class="fn sec">${S.goal?'Tap to continue where you left off':'Loans and your wallet are unlocked'}</p></div></button>`;
+ const old=[...root.querySelectorAll('.view')];old.slice(0,-1).forEach(v=>v.remove());const prev=old[old.length-1];
+ const nv=document.createElement('div');nv.className='view';nv.innerHTML=html;
+ if(!dir||!prev||reduce){if(prev){const sc=prev.querySelector('.body');const y=sc?sc.scrollTop:0;prev.remove();root.appendChild(nv);const ns=nv.querySelector('.body');if(ns&&!dir)ns.scrollTop=y;}else root.appendChild(nv);}
+ else{const map={enter:['push-in','push-out'],back:['pop-in','pop-out'],fade:['fade-in','']}[dir];
+  if(dir==='back'){root.insertBefore(nv,prev);}else root.appendChild(nv);
+  nv.classList.add(map[0],'entering');if(map[1])prev.classList.add(map[1]);
+  setTimeout(()=>{prev.remove();nv.classList.remove(map[0]);},dir==='fade'?260:520);
+  }
+ const amt=document.getElementById('amt');if(amt)amt.addEventListener('input',e=>{const n=parseInt(e.target.value.replace(/\D/g,''))||0;S.amount.emergency=n;e.target.value=n?money(n):'$';});}
+function go(n){stack.push(n);render('enter');}
+function back(){if(stack.length>1){stack.pop();sheet=null;render('back');}}
+function closeSheet(then){const w=root.querySelector('.sheet-wrap'),d=root.querySelector('.dim');sheet=null;
+ if(!w)return then();w.classList.add('closing');d&&d.classList.add('closing');setTimeout(then,280);}
+function home(){stack=['home'];sheet=null;render('back');}
+
+function act(g){
+ if(g==='home!')return home();
+ if(g==='continueLoan'){if(S.kyc){S.saved=S.loan;return go('review');}S.goal=S.loan;S.saved=S.loan;sheet='loan';return render();}
+ if(g==='walletOpen'){if(S.kyc){S.wallet=true;return go('walletReady');}S.goal='wallet';sheet='wallet';return render();}
+ if(g==='startCard'){if(S.kyc)return;S.goal='card';sheet='card';return render();}
+ if(g==='startBusiness'){if(S.kyc)return;S.goal='business';return go('verify');}
+ if(g==='sheetVerify'){return closeSheet(()=>go('verify'));}
+ if(g==='sheetLater'){if(S.goal!=='lifestyle'&&S.goal!=='emergency')S.goal=null;return closeSheet(()=>home());}
+ if(g==='checking'){go('checking');clearTimeout(timer);timer=setTimeout(()=>{S.kyc=true;toast=true;render();},2200);return;}
+ if(g==='leaveChecking'){S.kyc=true;home();clearTimeout(timer);timer=setTimeout(()=>{toast=true;render();},900);return;}
+ if(g==='openVerified'){const t=root.querySelector('.toast');toast=null;clearTimeout(timer);S.kyc=true;if(t){t.classList.add('out');}
+   return setTimeout(()=>{stack=[...stack.slice(0,1),'verified'];render('enter');},180);}
+ if(g==='resume'){const k=S.goal;S.goal=null;
+   if(k==='lifestyle'||k==='emergency'){S.saved=k;stack=['home','review'];return render('enter');}
+   if(k==='wallet'){S.wallet=true;stack=['home','walletReady'];return render('enter');}
+   if(k==='card'){stack=['home','card'];return render('enter');}
+   if(k==='business'){stack=['home','businessLoan'];return render('enter');}
+   return home();}
+ if(g==='submit'){S.submitted=S.saved||S.loan;S.saved=null;stack=['home','sent'];return render('enter');}
+ const [s]=g.split(':');if(SCREENS[s])return go(g);
+}
+root.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-back],[data-set],[data-tab],[data-sheet-close]');if(!t)return;
+ if(t.hasAttribute('data-back'))return back();
+ if(t.hasAttribute('data-sheet-close'))return closeSheet(()=>render());
+ if(t.dataset.tab){const g=t.dataset.tab;const cur=stack[stack.length-1];if(cur===g)return;stack=g==='home'?['home']:['home',g];sheet=null;return render('fade');}
+ if(t.dataset.set){const [k,v]=t.dataset.set.split(':');if(k==='purpose')S.purpose=v;else if(k==='repay')S.repay=+v;else if(k==='amount')S.amount[S.loan]=+v;else if(k==='term')S.term[S.loan]=+v;
+   t.parentElement.querySelectorAll('[data-set]').forEach(b=>b.classList.toggle('on',b===t));
+   if(k==='amount'){const a=document.getElementById('amtv');if(a){a.textContent=money(+v);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump');}}
+   return;}
+ act(t.dataset.go);});
+document.getElementById('reset').addEventListener('click',()=>{clearTimeout(timer);toast=null;sheet=null;S=START();stack=['home'];render('fade');});
+render();
+const reTheme=()=>{const nf=isDark()?'assets/fig-dark/':'assets/fig/';if(nf!==F){F=nf;render();}};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',reTheme);
+new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+
+</body>
+</html>
