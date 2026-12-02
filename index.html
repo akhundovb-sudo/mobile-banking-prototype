@@ -617,9 +617,7 @@ root.addEventListener('click',e=>{if(suppressClick){suppressClick=false;return;}
    if(k==='amount'){const a=document.getElementById('amtv');if(a)rollTo(a,money(+v));}
    return;}
  act(t.dataset.go);});
-// hide the tab bar while scrolling down, bring it back on scroll up
-let lastY=0;root.addEventListener('scroll',e=>{const el=e.target;if(!el.classList||!el.classList.contains('body'))return;const bar=el.parentElement.querySelector('.tabbar');if(!bar)return;const y=el.scrollTop,d=y-lastY;
- if(y<24||d<-6)bar.classList.remove('hide');else if(d>6)bar.classList.add('hide');lastY=y;},true);
+// tab bar stays visible while scrolling
 document.getElementById('reset').addEventListener('click',()=>{clearTimeout(timer);toast=null;sheet=null;S=START();stack=['home'];render('fade');});
 render();
 const reTheme=()=>{const nf=isDark()?'assets/fig-dark/':'assets/fig/';if(nf!==F){F=nf;render();}};
