@@ -232,7 +232,8 @@ button.glass:active{transform:scale(.92)}
 .wcard .r .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .wcard hr{border:0;height:1px;background:var(--border);margin:0}
 .shorts{display:flex;gap:8px}
-.short{flex:1;min-width:0;height:44px;border-radius:999px;background:var(--short);display:flex;align-items:center;gap:8px;padding:0 16px 0 12px}
+.short{flex:1;min-width:0;height:68px;border-radius:16px;background:var(--short);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 8px}
+.short p{font-size:13px;line-height:20px;letter-spacing:-.08px;white-space:nowrap}
 .short img{width:20px;height:20px}
 .tabbar{position:absolute;left:16px;width:361px;top:764px;height:60px;border-radius:999px;padding:4px;display:flex;background:var(--glass);border:1px solid var(--glass-stroke);box-shadow:0 8px 12px rgba(0,0,0,.08),inset 0 1px 1px rgba(255,255,255,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:20}
 .tab{flex:1;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;line-height:12px;font-weight:500}
@@ -387,8 +388,7 @@ home(){const savedOn=S.saved&&!S.submitted;
  ${S.kyc||savedOn?'':`<div class="kyc"><div class="r"><div class="t"><img src="${F}passport24.svg" width="24" height="24" alt=""></div><div class="tx"><p class="b2 h">Verify once for loans and your wallet</p><p class="fn d">Takes a photo of your ID and a quick selfie</p></div></div><button class="btn sec2" data-go="verify">Verify now</button></div>`}
  <div class="card wcard">
   <button class="r" data-go="${S.wallet?'walletReady':'wallet'}"><img class="w" src="${F}wallet-icon.png" alt=""><div class="tx"><p class="hl">Wallet</p><p class="fn sec">${S.wallet?'Ready for your first payment':'Bills, parking and fines in one place'}</p></div><img src="${F}chevron-dark.svg" width="20" height="20" alt=""></button>
-  <hr>
-  <div class="shorts">${[['car.svg','Parking'],['invoice.svg','Fines'],['utility.svg','Bills']].map(([i,l])=>`<button class="short press" data-go="${S.wallet?'walletReady':'wallet'}"><img src="${F}${i}" alt=""><p class="b2 sb">${l}</p></button>`).join('')}</div>
+   <div class="shorts">${[['car.svg','Parking'],['invoice.svg','Fines'],['utility.svg','Bills']].map(([i,l])=>`<button class="short press" data-go="${S.wallet?'walletReady':'wallet'}"><img src="${F}${i}" alt=""><p class="sb">${l}</p></button>`).join('')}</div>
  </div>
  <div class="stack" style="gap:12px"><p class="hl">More products</p><div class="group py">${row('card.svg','Credit Card','Apply right in the app','card',1)}${row('business.svg','For your business','Business Loan · Business Credit Line','business',1)}</div></div>
  <div class="group py">${row('person-add.svg','Invite friends','Share the app with people you know','stub:invite',1)}</div>
