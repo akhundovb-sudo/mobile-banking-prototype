@@ -336,14 +336,14 @@ function savedCard(){const k=S.saved,L=LOAN[k],d=S.kyc;
   ${btn(d?'Continue: review and submit':'Continue: verify identity',d?'review':'verify','md')}
   <p class="fn sec" style="letter-spacing:0">Your application is saved. Identity check also unlocks your wallet.</p></div>`;}
 
-function tabbar(on){const t=[['home','Home','home'],['money','Loans',null],['transfer','Payments',null],['person','Profile',null]];
+function tabbar(on){const t=[['home','Home','home'],['money','Loans','stub:loans'],['transfer','Payments','stub:payments'],['person','Profile','stub:profile']];
  return `<nav class="tabbar">${t.map(([i,l,g])=>{const active=on===g;const src=i==='home'?(active?'home-on.svg':'home.svg'):i==='money'?(active?'money-tab.svg':'money-off.svg'):i+'.svg';
   return g?`<button class="tab ${active?'on':''}" data-tab="${g}"><img src="${F}${src}" alt="">${l}</button>`:`<div class="tab"><img src="${F}${src}" alt="">${l}</div>`;}).join('')}</nav>`;}
 
 const SCREENS={
 home(){const savedOn=S.saved&&!S.submitted;
  return STATUS()+`<div class="body hbody">
- <div class="hhead"><div class="glass avatar">A</div><div class="sp"></div><div class="glass">${I('chat.svg')}</div><div class="glass">${I('bell.svg')}</div></div>
+ <div class="hhead"><button class="glass avatar" data-go="stub:profile" aria-label="Profile">A</button><div class="sp"></div><button class="glass" data-go="stub:support" aria-label="Support">${I('chat.svg')}</button><button class="glass" data-go="stub:notifications" aria-label="Notifications">${I('bell.svg')}</button></div>
  ${savedOn?savedCard():''}
  <div class="stack" style="gap:16px">
   <p class="t1">${savedOn?'Need something else?':'What do you need money for?'}</p>
@@ -359,7 +359,7 @@ home(){const savedOn=S.saved&&!S.submitted;
   <div class="shorts">${[['car.svg','Parking'],['invoice.svg','Fines'],['utility.svg','Bills']].map(([i,l])=>`<button class="short press" data-go="${S.wallet?'walletReady':'wallet'}"><img src="${F}${i}" alt=""><p class="b2 sb">${l}</p></button>`).join('')}</div>
  </div>
  <div class="stack" style="gap:12px"><p class="hl">More products</p><div class="group py">${row('card.svg','Credit Card','Apply right in the app','card',1)}${row('business.svg','For your business','Business Loan · Business Credit Line','business',1)}</div></div>
- <div class="group py">${row('person-add.svg','Invite friends','Share the app with people you know',null,1)}</div>
+ <div class="group py">${row('person-add.svg','Invite friends','Share the app with people you know','stub:invite',1)}</div>
  </div><div class="fade"></div>${tabbar('home')}<div class="home-ind">${HIND}</div>`;},
 
 loans(){return STATUS()+`<div class="body">
@@ -396,7 +396,7 @@ review(){const k=S.saved||S.loan;const L=LOAN[k];return page(`<div class="stack"
  <div class="amt"><p class="lt">${money(S.amount[k])}</p><p class="b1 sec">for ${S.term[k]} months · Example</p></div>
  <div class="kv b2"><p class="k sec">Purpose</p><p class="sb">${L.purpose}</p></div>
  <div class="kv"><p class="k b2 sec">Identity</p><span class="badge ok">Verified</span></div>
- <div class="kv"><p class="k b2 sb">Repayment schedule</p><img src="${F}chevron-24.svg" width="24" height="24" alt=""></div></div></div>`,btn('Submit application','submit'));},
+ <button class="kv" style="width:100%" data-go="stub:schedule"><p class="k b2 sb">Repayment schedule</p><img src="${F}chevron-24.svg" width="24" height="24" alt=""></button></div></div>`,btn('Submit application','submit'));},
 sent(){return page(`${hero('plane',0,'pop')}${heading('Application sent',"We'll notify you about the decision.")}
  ${S.wallet?'':section('While you wait',`<div class="group">${row('card.svg','Open your wallet','Bills, parking and fines in one place','walletOpen',1)}</div>`)}`,btn('Back to Home','home!'));},
 
@@ -414,7 +414,7 @@ wallet(){return page(`${hero('wallet')}<div class="stack" style="gap:16px">${hea
  ${group([row('utility.svg','Pay utility bills and fines'),row('car.svg','Pay for parking in a tap'),row('money.svg','Track everything in the app')],1)}</div>
  <p class="fn sec">No balance or transactions are shown until you open it.</p>`,btn('Open wallet','walletOpen'));},
 walletReady(){return page(`${hero('wallet',0,'pop')}<div class="stack" style="gap:16px">${heading('Your wallet is ready','Make your first payment.')}
- ${group([row('utility.svg','Pay a utility bill','','home!',1),row('car.svg','Pay for parking','','home!',1),row('invoice.svg','Pay a fine','','home!',1)],1)}</div>`,btn('Go to wallet','home!'));},
+ ${group([row('utility.svg','Pay a utility bill','','stub:pay',1),row('car.svg','Pay for parking','','stub:pay',1),row('invoice.svg','Pay a fine','','stub:pay',1)],1)}</div>`,btn('Go to wallet','stub:wallet'));},
 
 card(){return page(`${hero('cards')}${heading('Credit Card','Apply right in the app')}
  ${section("What you'll need",`<div class="group">${row('shield.svg','Identity document','Verify once, before the application is sent')}</div>`)}`,btn('Start application','startCard'));},
@@ -423,6 +423,16 @@ businessLoan(){return page(`${hero('store')}${heading('Business Loan','Tell us a
  ${section("What you'll need",group([row('shield.svg','Identity document'),row('business.svg','Business details')],1))}`,btn('Start application','startBusiness'));}
 };
 
+const STUB={wallet:['wallet-icon.png','Your wallet','The wallet itself is outside this assignment.'],pay:['utility.svg','Payment','Payments inside the wallet are outside this assignment.'],
+ card:['card.svg','Credit Card application','The full card application is outside this assignment.'],business:['business.svg','Business Loan application','The full business application is outside this assignment.'],
+ schedule:['transfer.svg','Repayment schedule','The schedule screen is outside this assignment.'],loans:['money.svg','Loans','The Loans tab is outside this assignment.'],
+ payments:['transfer.svg','Payments','The Payments tab is outside this assignment.'],profile:['person.svg','Profile','Profile, support and log out are entry points only.'],
+ support:['chat.svg','Support','Support is an entry point only.'],notifications:['bell.svg','Notifications','Offer and identity notifications are entry points only.'],invite:['person-add.svg','Invite friends','Invites are an entry point only.']};
+SCREENS.stub=k=>{const [ic,title,note]=STUB[k]||['shield.svg','Not designed','This screen is outside this assignment.'];
+ return page(`<div class="stack" style="flex:1;align-items:center;justify-content:center;text-align:center;gap:16px;padding-bottom:40px">
+  <div class="tile40" style="width:64px;height:64px;border-radius:20px">${ic.endsWith('.png')?`<img src="${F}${ic}" width="64" height="64" style="border-radius:32px" alt="">`:`<img src="${F}${ic}" width="28" height="28" alt="">`}</div>
+  <div class="heading" style="align-items:center;gap:8px"><p class="c1 sec">NOT IN THIS PROTOTYPE</p><p class="t1">${title}</p><p class="b1 sec" style="max-width:300px">${note} The flow ends here.</p></div></div>`,
+  btn('Start over','restart')+btn('Back','back!','ghost'));};
 const SHEETS={
  loan(){const k=S.loan,L=LOAN[k];return {text:'One identity check sends this application and unlocks:',rows:[row('money.svg','Your '+L.name,`${money(S.amount[k])} · ${S.term[k]} months · Example`),row('invoice.svg','Wallet','Bills, parking and fines'),row('card.svg','Credit Card','Apply right in the app')]};},
  wallet(){return {text:'One identity check opens your wallet and unlocks:',rows:[row('invoice.svg','Your wallet','Bills, parking and fines'),row('money.svg','Lifestyle Loan','Up to $2,500 · up to 12 months'),row('money.svg','Emergency Loan','Flexible amount · up to 4 months')]};},
@@ -452,10 +462,12 @@ function home(){stack=['home'];sheet=null;render('back');}
 
 function act(g){
  if(g==='home!')return home();
+ if(g==='back!')return back();
+ if(g==='restart'){clearTimeout(timer);toast=null;sheet=null;S=START();stack=['home'];return render('back');}
  if(g==='continueLoan'){if(S.kyc){S.saved=S.loan;return go('review');}S.goal=S.loan;S.saved=S.loan;sheet='loan';return render();}
  if(g==='walletOpen'){if(S.kyc){S.wallet=true;return go('walletReady');}S.goal='wallet';sheet='wallet';return render();}
- if(g==='startCard'){if(S.kyc)return;S.goal='card';sheet='card';return render();}
- if(g==='startBusiness'){if(S.kyc)return;S.goal='business';return go('verify');}
+ if(g==='startCard'){if(S.kyc)return go('stub:card');S.goal='card';sheet='card';return render();}
+ if(g==='startBusiness'){if(S.kyc)return go('stub:business');S.goal='business';return go('verify');}
  if(g==='sheetVerify'){return closeSheet(()=>go('verify'));}
  if(g==='sheetLater'){if(S.goal!=='lifestyle'&&S.goal!=='emergency')S.goal=null;return closeSheet(()=>home());}
  if(g==='checking'){go('checking');clearTimeout(timer);timer=setTimeout(()=>{S.kyc=true;toast=true;render();},2200);return;}
@@ -474,6 +486,7 @@ function act(g){
 root.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-back],[data-set],[data-tab],[data-sheet-close]');if(!t)return;
  if(t.hasAttribute('data-back'))return back();
  if(t.hasAttribute('data-sheet-close'))return closeSheet(()=>render());
+ if(t.dataset.tab&&t.dataset.tab.startsWith('stub:')){sheet=null;return go(t.dataset.tab);}
  if(t.dataset.tab){const g=t.dataset.tab;const cur=stack[stack.length-1];if(cur===g)return;stack=g==='home'?['home']:['home',g];sheet=null;return render('fade');}
  if(t.dataset.set){const [k,v]=t.dataset.set.split(':');if(k==='purpose')S.purpose=v;else if(k==='repay')S.repay=+v;else if(k==='amount')S.amount[S.loan]=+v;else if(k==='term')S.term[S.loan]=+v;
    t.parentElement.querySelectorAll('[data-set]').forEach(b=>b.classList.toggle('on',b===t));
