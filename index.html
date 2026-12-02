@@ -268,9 +268,9 @@ button.glass:active{transform:scale(.92)}
 @keyframes pillShine{0%,100%{backdrop-filter:none}30%{backdrop-filter:blur(2px) saturate(1.6) brightness(1.08);box-shadow:inset 0 1px 2px rgba(255,255,255,.95),inset 0 -2px 6px rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.08)}}
 .tab{position:relative;z-index:1}
 .tab.on{background:transparent!important}
-.tab.pop img{animation:tabIcon .6s cubic-bezier(.34,1.7,.55,1) .12s both}
+.tab.pop img{animation:tabIcon .3s cubic-bezier(.22,1,.36,1) .18s both}
 .tab.pop{animation:tabLabel .35s ease-out .1s both}
-@keyframes tabIcon{0%{transform:scale(.7) translateY(3px)}55%{transform:scale(1.18) translateY(-2px)}100%{transform:none}}
+@keyframes tabIcon{from{opacity:.45;transform:scale(.9)}to{opacity:1;transform:none}}
 @keyframes tabLabel{from{color:var(--text)}}
 .view.tab-in .body{animation:fadeIn .22s ease-out both}
 @media (prefers-reduced-motion:reduce){.tabbar.moving .pill{animation:none}.tab.pop img,.tab.pop{animation:none}}
