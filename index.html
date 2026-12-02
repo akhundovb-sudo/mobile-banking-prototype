@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#F3F3F5">
 <meta name="description" content="Clickable iPhone prototype: mobile banking home screen and flows after sign-in.">
 <title>Mobile Banking Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&display=swap">
 <style>
 /* Layout: one iPhone (393×852) centred, restart link beside it. Values and tokens taken 1:1 from the Figma design system. Single light look by design. */
 :root{
@@ -22,7 +25,7 @@
   --ill-blue:#C0E0FF; --ill-mint:#D0F3E2; --ill-lavender:#DBD2FA; --ill-peach:#FFD9D3; --hero-base:#EDEDEF;
   --fade0:rgba(243,243,245,0); --pressed:#F2F2F3;
   --light-core:rgba(255,255,255,.95); --light-mid:rgba(255,255,255,.55); --amb:rgba(255,255,255,.55); --shine:rgba(255,255,255,.9);
-  --font:"SF Pro Text",-apple-system,system-ui,BlinkMacSystemFont,"Helvetica Neue",sans-serif; --font-d:"SF Pro Display",-apple-system,system-ui,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  --font:"SF Pro Text",-apple-system,system-ui,BlinkMacSystemFont,"Helvetica Neue",sans-serif; --font-d:"Inter","SF Pro Display",-apple-system,system-ui,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -57,9 +60,9 @@ img{display:block}
 
 /* type scale (iOS styles from Figma) */
 .t1,.lt,.t2{font-family:var(--font-d)}
-.t1{font-size:28px;line-height:36px;letter-spacing:.38px;font-weight:600}
-.lt{font-size:34px;line-height:40px;letter-spacing:.4px;font-weight:600}
-.t2{font-size:22px;line-height:28px;letter-spacing:-.26px;font-weight:600}
+.t1{font-size:28px;line-height:1.05;letter-spacing:-.034em;font-weight:800}
+.lt{font-size:34px;line-height:1;letter-spacing:-.035em;font-weight:800}
+.t2{font-size:22px;line-height:1.1;letter-spacing:-.02em;font-weight:800}
 .hl{font-size:17px;line-height:24px;letter-spacing:-.4px;font-weight:600}
 .b1{font-size:16px;line-height:24px;letter-spacing:-.32px}
 .b2{font-size:15px;line-height:20px;letter-spacing:-.23px}
