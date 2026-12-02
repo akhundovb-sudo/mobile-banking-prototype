@@ -297,6 +297,21 @@ button.glass:active{transform:scale(.92)}
 .summary .kv .k{flex:1}
 .status-card{display:flex;align-items:center;gap:12px;padding:16px}
 
+/* verify screen entrance: steps arrive one by one, the line draws through them, the current step pulses */
+.view.entering .vsteps{animation:vCard .5s cubic-bezier(.22,1,.36,1) .05s both}
+.view.entering .vsteps .conn{transform-origin:top;animation:vLine .7s cubic-bezier(.65,0,.35,1) .35s both}
+.view.entering .vstep .vt{animation:vPop .55s cubic-bezier(.34,1.56,.64,1) calc(.18s + var(--i)*.16s) both}
+.view.entering .vstep .tx{animation:vText .5s cubic-bezier(.22,1,.36,1) calc(.24s + var(--i)*.16s) both}
+.view.entering .vstep .nowpill{animation:vPop .45s cubic-bezier(.34,1.56,.64,1) .8s both}
+.view.entering .vt.now{animation:vPop .55s cubic-bezier(.34,1.56,.64,1) .18s both,vPulse 1.6s ease-out 1s 2}
+.view.entering .vstatus{animation:vCard .5s cubic-bezier(.22,1,.36,1) .75s both}
+.view.entering .vstatus .vok{animation:vPop .5s cubic-bezier(.34,1.56,.64,1) .95s both}
+@keyframes vCard{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@keyframes vLine{from{transform:scaleY(0)}}
+@keyframes vPop{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
+@keyframes vText{from{opacity:0;transform:translateX(10px)}}
+@keyframes vPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 35%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@media (prefers-reduced-motion:reduce){.view.entering .vsteps,.view.entering .vsteps .conn,.view.entering .vstep .vt,.view.entering .vstep .tx,.view.entering .vstep .nowpill,.view.entering .vt.now,.view.entering .vstatus,.view.entering .vstatus .vok{animation:vFade .2s ease-out both}@keyframes vFade{from{opacity:0}}}
 .vsteps{position:relative;padding:18px 16px;display:flex;flex-direction:column;gap:20px}
 .vsteps .conn{position:absolute;left:35px;top:61px;width:2px;height:92px;border-radius:1px;background:var(--track)}
 .vstep{position:relative;display:flex;align-items:center;gap:14px}
@@ -463,7 +478,7 @@ sent(){return page(`${hero('plane',0,'pop')}${heading('Application sent',"We'll 
 
 verify(){const g=S.goal;const steps=[['step-passport.svg','Photo of your ID','Passport or national ID card',1],['step-person.svg','Quick selfie','We match it with your ID photo',0],['step-shield.svg','We check it',"We'll notify you when you're verified",0]];
  return page(`<div class="heading" style="gap:4px"><p class="t1">Verify once, unlock loans and your wallet</p><p class="b1 sec">Three steps. You'll only do this once.</p></div>
- <div class="card vsteps"><div class="conn"></div>${steps.map(([ic,t,d,now])=>`<div class="vstep"><div class="vt ${now?'now':''}"><img src="${F}${ic}" width="20" height="20" alt=""></div><div class="tx"><p class="b1 sb">${t}</p><p class="fn mut">${d}</p></div>${now?'<span class="nowpill">Now</span>':''}</div>`).join('')}</div>
+ <div class="card vsteps"><div class="conn"></div>${steps.map(([ic,t,d,now],i)=>`<div class="vstep" style="--i:${i}"><div class="vt ${now?'now':''}"><img src="${F}${ic}" width="20" height="20" alt=""></div><div class="tx"><p class="b1 sb">${t}</p><p class="fn mut">${d}</p></div>${now?'<span class="nowpill">Now</span>':''}</div>`).join('')}</div>
  ${g?`<div class="card vstatus"><div class="vok"><img src="${F}check-mint.svg" width="16" height="16" alt=""></div><p class="b2" style="flex:1">${GOAL[g]} saved. You'll return to it right after.</p></div>`:''}`,btn('Start','checking'),'gap:20px');},
 checking(){const g=S.goal;const L=g&&LOAN[g];
  const t=g==='lifestyle'||g==='emergency'?`Your ${L.name} application stays saved`:g==='wallet'?'Opening your wallet stays saved':g?`Your ${GOAL[g]} stays saved`:'';
