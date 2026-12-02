@@ -315,6 +315,8 @@ const hero=(k,zoom,cls='')=>`<div class="hero ${k==='wallet'?'bottom':''} ${cls}
 const row=(icon,title,desc,go,chev)=>{const ic=icon.endsWith('.png')?`<div class="tile40">${I(icon,'p')}</div>`:`<div class="tile40">${I(icon)}</div>`;
  const tag=go?'button':'div';
  return `<${tag} class="row ${desc?'':'one'}" ${go?`data-go="${go}"`:''}>${ic}<div class="tx"><p class="b2 sb">${title}</p>${desc?`<p class="fn sec">${desc}</p>`:''}</div>${chev?`<img src="${F}chevron-row.svg" width="20" height="20" alt="">`:''}</${tag}>`;};
+// identity row: changes once the user has passed the check
+const idRow=withDesc=>S.kyc?`<div class="row"><div class="tile40" style="background:var(--ok-bg)">${I('check-ok.svg')}</div><div class="tx"><p class="b2 sb">Identity document</p><p class="fn sec">Already verified</p></div><span class="badge ok">Verified</span></div>`:row('shield.svg','Identity document',withDesc?'Verify once, before the application is sent':'');
 const group=(rows,dividers)=>`<div class="group">${rows.join(dividers?'<div class="divider"></div>':'')}</div>`;
 const heading=(t,s,cls='t1')=>`<div class="heading"><p class="${cls}">${t}</p>${s?`<p class="b1 sec">${s}</p>`:''}</div>`;
 const section=(t,inner)=>`<div class="stack" style="gap:12px"><p class="hl">${t}</p>${inner}</div>`;
@@ -386,7 +388,7 @@ match(){const k=(S.purpose==='urgent'||S.repay===4)?'emergency':'lifestyle';cons
 
 loan(k){const L=LOAN[k];return page(`${hero(L.img)}<div class="stack" style="gap:16px">${heading(L.name,L.sub)}
  <div class="facts"><div class="fact"><p class="fn sec">Amount</p><p class="hl">${L.amount}</p></div><div class="fact"><p class="fn sec">Term</p><p class="hl">${L.term}</p></div></div></div>
- ${section("What you'll need",`<div class="group">${row('shield.svg','Identity document','Verify once, before the application is sent')}</div>`)}`,btn('Apply','amount:'+k));},
+ ${section("What you'll need",`<div class="group">${idRow(1)}</div>`)}`,btn('Apply','amount:'+k));},
 amount(k){S.loan=k;const L=LOAN[k];
  const val=k==='lifestyle'?`<p class="lt" id="amtv">${money(S.amount[k])}</p>`:`<input id="amt" class="lt" inputmode="numeric" aria-label="Amount" value="${money(S.amount[k])}">`;
  return page(`<div class="stack" style="gap:12px">${heading('How much do you need?',k==='lifestyle'?'Lifestyle Loan · up to $2,500':'Emergency Loan · up to 4 months')}
@@ -419,10 +421,10 @@ walletReady(){return page(`${hero('wallet',0,'pop')}<div class="stack" style="ga
  ${group([row('utility.svg','Pay a utility bill','','stub:pay',1),row('car.svg','Pay for parking','','stub:pay',1),row('invoice.svg','Pay a fine','','stub:pay',1)],1)}</div>`,btn('Go to wallet','stub:wallet'));},
 
 card(){return page(`${hero('cards')}${heading('Credit Card','Apply right in the app')}
- ${section("What you'll need",`<div class="group">${row('shield.svg','Identity document','Verify once, before the application is sent')}</div>`)}`,btn('Start application','startCard'));},
+ ${section("What you'll need",`<div class="group">${idRow(1)}</div>`)}`,btn('Start application','startCard'));},
 business(){return page(`<div class="stack" style="gap:16px">${heading('Business financing','For business owners')}${group([row('business.svg','Business Loan','','businessLoan',1),row('business.svg','Business Credit Line','','businessLoan',1)],1)}</div>`);},
 businessLoan(){return page(`${hero('store')}${heading('Business Loan','Tell us about your business')}
- ${section("What you'll need",group([row('shield.svg','Identity document'),row('business.svg','Business details')],1))}`,btn('Start application','startBusiness'));}
+ ${section("What you'll need",group([idRow(0),row('business.svg','Business details')],1))}`,btn('Start application','startBusiness'));}
 };
 
 const STUB={wallet:['wallet-icon.png','Your wallet','The wallet itself is outside this assignment.'],pay:['utility.svg','Payment','Payments inside the wallet are outside this assignment.'],
