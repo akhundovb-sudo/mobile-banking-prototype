@@ -271,7 +271,9 @@ button.glass:active{transform:scale(.92)}
 .sheet .unlocks{background:var(--raised);border-radius:16px;padding:2px 0;margin-top:12px}
 .sheet .acts{width:100%;display:flex;flex-direction:column;gap:8px}
 .toast{position:absolute;top:56px;left:12px;right:12px;z-index:50;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:24px;background:var(--glass-strong);border:1px solid var(--glass-stroke);box-shadow:0 8px 24px rgba(0,0,0,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:drop .6s var(--spring);width:auto}
-.toast:active{transform:scale(.97)}
+.toast{touch-action:none;user-select:none;-webkit-user-select:none}
+.toast.dragging{animation:none;transition:none}
+.toast.snap{transition:transform .35s var(--ios)}
 .toast.out{animation:rise .3s var(--ios) forwards}
 @keyframes drop{from{transform:translateY(-160%) scale(.9);opacity:0}}
 @keyframes rise{to{transform:translateY(-160%);opacity:0}}
@@ -444,7 +446,7 @@ function render(dir){const [s,arg]=stack[stack.length-1].split(':');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let html=SCREENS[s](arg);
  if(sheet){const d=SHEETS[sheet]();html+=`<div class="dim" data-sheet-close></div><div class="sheet-wrap"><div class="sheet" role="dialog" aria-label="Verify once, use everywhere"><div class="grab"></div><div class="content"><p class="t2">Verify once, use everywhere</p><p class="b2 sec">${d.text}</p><div class="unlocks">${d.rows.join('')}</div></div><div class="acts">${btn('Verify now','sheetVerify')}${btn('Later','sheetLater','ghost')}</div></div></div>`;}
- if(toast)html+=`<button class="toast" data-go="openVerified"><div class="tile40" style="background:var(--ok-bg)">${I('shield.svg')}</div><div class="tx"><p class="b2 sb">Identity verified</p><p class="fn sec">${S.goal?'Tap to continue where you left off':'Loans and your wallet are unlocked'}</p></div></button>`;
+ if(toast)html+=`<button class="toast" data-go="openVerified"><div class="tile40" style="background:var(--ok-bg)">${I('check-ok.svg')}</div><div class="tx"><p class="b2 sb">Identity verified</p><p class="fn sec">${S.goal?'Tap to continue where you left off':'Loans and your wallet are unlocked'}</p></div></button>`;
  const old=[...root.querySelectorAll('.view')];old.slice(0,-1).forEach(v=>v.remove());const prev=old[old.length-1];
  const nv=document.createElement('div');nv.className='view';nv.innerHTML=html;
  if(!dir||!prev||reduce){if(prev){const sc=prev.querySelector('.body');const y=sc?sc.scrollTop:0;prev.remove();root.appendChild(nv);const ns=nv.querySelector('.body');if(ns&&!dir)ns.scrollTop=y;}else root.appendChild(nv);}
@@ -453,7 +455,18 @@ function render(dir){const [s,arg]=stack[stack.length-1].split(':');
   nv.classList.add(map[0],'entering');if(map[1])prev.classList.add(map[1]);
   setTimeout(()=>{prev.remove();nv.classList.remove(map[0]);},dir==='fade'?260:520);
   }
+ const tEl=root.querySelector('.view:last-child .toast');if(tEl)armToast(tEl);
  const amt=document.getElementById('amt');if(amt)amt.addEventListener('input',e=>{const n=parseInt(e.target.value.replace(/\D/g,''))||0;S.amount.emergency=n;e.target.value=n?money(n):'$';});}
+// swipe the notification up to dismiss it; a plain tap still opens it
+let suppressClick=false;
+function armToast(el){let y0=null,dy=0,t0=0;
+ el.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;t0=performance.now();el.setPointerCapture(e.pointerId);el.classList.add('dragging');el.classList.remove('snap');});
+ el.addEventListener('pointermove',e=>{if(y0===null)return;dy=e.clientY-y0;const y=dy<0?dy:dy*0.25;el.style.transform=`translateY(${y}px)`;});
+ const end=()=>{if(y0===null)return;y0=null;el.classList.remove('dragging');const v=dy/Math.max(1,performance.now()-t0);
+  if(Math.abs(dy)>6)suppressClick=true;
+  if(dy<-40||v<-0.5){toast=null;el.classList.add('snap');el.style.transform='translateY(-160%)';el.style.opacity='0';setTimeout(()=>el.remove(),350);}
+  else{el.classList.add('snap');el.style.transform='';}};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
 function go(n){stack.push(n);render('enter');}
 function back(){if(stack.length>1){stack.pop();sheet=null;render('back');}}
 function closeSheet(then){const w=root.querySelector('.sheet-wrap'),d=root.querySelector('.dim');sheet=null;
@@ -483,7 +496,7 @@ function act(g){
  if(g==='submit'){S.submitted=S.saved||S.loan;S.saved=null;stack=['home','sent'];return render('enter');}
  const [s]=g.split(':');if(SCREENS[s])return go(g);
 }
-root.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-back],[data-set],[data-tab],[data-sheet-close]');if(!t)return;
+root.addEventListener('click',e=>{if(suppressClick){suppressClick=false;return;}const t=e.target.closest('[data-go],[data-back],[data-set],[data-tab],[data-sheet-close]');if(!t)return;
  if(t.hasAttribute('data-back'))return back();
  if(t.hasAttribute('data-sheet-close'))return closeSheet(()=>render());
  if(t.dataset.tab&&t.dataset.tab.startsWith('stub:')){sheet=null;return go(t.dataset.tab);}
