@@ -395,9 +395,9 @@ const TINT={suitcase:'lavender',house:'mint',clock:'peach',idcard:'mint',shield:
 // crop per illustration, copied from Figma image transforms: [scale, offsetX, offsetY]
 const CROP={house:[0.8299,0.0851,0],suitcase:[0.6595,0.1703,0.0234],plane:[0.86,0.07,0.07],clock:[0.6446,0.1777,0.0525],idcard:[0.6452,0.1774,0.1774],shield:[0.66,0.17,0.17],wallet:[0.86,0.07,0.14],cards:[0.5347,0.2314,0.0737],store:[0.5777,0.2112,0.0988]};
 const hero=(k,_z,cls='')=>{const [c,tx,ty]=CROP[k]||[0.86,0.07,0.07];const st=`left:${(-tx/c*100).toFixed(3)}%;top:${(-ty/c*100).toFixed(3)}%;width:${(100/c).toFixed(3)}%;height:${(100/c).toFixed(3)}%`;
- return `<div class="hero ${cls}" style="--g2:var(--ill-${TINT[k]})"><div class="fill"></div><div class="aura a2"></div><div class="aura a1"></div><div class="sk"></div><div class="ill${LOADED.has(k)?' in':''}"><img src="assets/${k}.webp?v=4" alt="" decoding="async" style="${st}" onload="LOADED.add('${k}');this.parentNode.classList.add('in');this.closest('.hero').classList.add('ld')"></div></div>`.replace('class="hero ',`class="hero ${LOADED.has(k)?'ld ':''}`);};
+ return `<div class="hero ${cls}" style="--g2:var(--ill-${TINT[k]})"><div class="fill"></div><div class="aura a2"></div><div class="aura a1"></div><div class="sk"></div><div class="ill${LOADED.has(k)?' in':''}"><img src="assets/${k}.webp?v=5" alt="" decoding="async" style="${st}" onload="LOADED.add('${k}');this.parentNode.classList.add('in');this.closest('.hero').classList.add('ld')"></div></div>`.replace('class="hero ',`class="hero ${LOADED.has(k)?'ld ':''}`);};
 // warm the cache for every illustration so heroes are ready before the user gets there
-const LOADED=new Set();setTimeout(()=>Object.keys(CROP).forEach(k=>{const im=new Image();im.decoding='async';im.onload=()=>LOADED.add(k);im.src=`assets/${k}.webp?v=4`;}),0);
+const LOADED=new Set();setTimeout(()=>Object.keys(CROP).forEach(k=>{const im=new Image();im.decoding='async';im.onload=()=>LOADED.add(k);im.src=`assets/${k}.webp?v=5`;}),0);
 // list row: icon = svg name | {png} ; desc optional ; go optional ; chev
 const row=(icon,title,desc,go,chev)=>{const ic=icon.endsWith('.png')?`<div class="tile40">${I(icon,'p')}</div>`:`<div class="tile40">${I(icon)}</div>`;
  const tag=go?'button':'div';
