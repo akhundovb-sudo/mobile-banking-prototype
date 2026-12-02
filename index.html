@@ -154,6 +154,14 @@ button.glass:active{transform:scale(.92)}
 .pcard{display:flex;flex-direction:column;gap:14px;padding:16px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .pcard .pr{display:flex;gap:12px;align-items:center;width:100%}.pcard .pi{border-radius:28px;flex:none}.pcard .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .pcard .mut{color:var(--muted)}.pcard .tags{display:flex;gap:6px}.pcard .tag{padding:4px 10px;border-radius:12px;color:var(--text);white-space:nowrap}
+.hbody.lbody{gap:24px;padding-top:8px}
+.ccard{display:flex;gap:16px;align-items:center;padding:16px 12px 16px 16px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.ccard .tx{flex:1;display:flex;flex-direction:column;gap:2px}.ccard .mut,.pcard .mut{color:var(--muted)}
+.ccard .art{position:relative;width:96px;height:72px;flex:none}.ccard .art i{position:absolute;left:8px;top:10px;width:80px;height:52px;border-radius:9px;display:block}
+.ccard .back{background:var(--ill-lavender);transform:rotate(10deg);top:6px!important}.ccard .front{background:var(--brand);transform:rotate(-4deg);overflow:hidden;top:13px!important}
+.ccard .front b{position:absolute;display:block;border-radius:3px}.ccard .chip{left:10px;top:12px;width:13px;height:10px;background:var(--ill-peach)}
+.ccard .l1,.ccard .l2{top:34px;height:5px;background:#fff;opacity:.55}.ccard .l1{left:10px;width:40px}.ccard .l2{left:54px;width:16px}
+.lrow{height:64px;padding:0 12px!important}.lrow .pi{border-radius:28px;flex:none}.ldiv{border:0;height:1px;background:var(--border);margin:0 0 0 64px}
 .card{background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px}
 .group{background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
 .group.py{padding:4px 0}
@@ -360,7 +368,7 @@ function savedCard(){const k=S.saved,L=LOAN[k],d=S.kyc;
   ${btn(d?'Continue: review and submit':'Continue: verify identity',d?'review':'verify','md')}
   <p class="fn sec" style="letter-spacing:0">Your application is saved. Identity check also unlocks your wallet.</p></div>`;}
 
-function tabbar(on){const t=[['home','Home','home'],['money','Loans','stub:loans'],['transfer','Payments','stub:payments'],['person','Profile','stub:profile']];
+function tabbar(on){const t=[['home','Home','home'],['money','Loans','loans'],['transfer','Payments','stub:payments'],['person','Profile','stub:profile']];
  return `<nav class="tabbar">${t.map(([i,l,g])=>{const active=on===g;const src=i==='home'?(active?'home-on.svg':'home.svg'):i==='money'?(active?'money-tab.svg':'money-off.svg'):i+'.svg';
   return g?`<button class="tab ${active?'on':''}" data-tab="${g}"><img src="${F}${src}" alt="">${l}</button>`:`<div class="tab"><img src="${F}${src}" alt="">${l}</div>`;}).join('')}</nav>`;}
 
@@ -386,12 +394,12 @@ home(){const savedOn=S.saved&&!S.submitted;
  <div class="group py">${row('person-add.svg','Invite friends','Share the app with people you know','stub:invite',1)}</div>
  </div><div class="fade"></div>${tabbar('home')}<div class="home-ind">${HIND}</div>`;},
 
-loans(){return STATUS()+`<div class="body">
- <div class="stack"><p class="lt">Loans</p></div>
- <div class="stack" style="gap:12px"><p class="c1 sec">PERSONAL</p>${group([row('store.svg','Lifestyle Loan','Planned purchases · up to $2,500','loan:lifestyle',1),row('timer.svg','Emergency Loan','Urgent expenses · up to 4 months','loan:emergency',1)],1)}</div>
- <div class="stack" style="gap:12px"><p class="c1 sec">CARDS</p>${group([row('card.svg','Credit Card','Apply in the app','card',1)])}</div>
- <div class="stack" style="gap:12px"><p class="c1 sec">FOR BUSINESS</p>${group([row('business.svg','Business Loan','','businessLoan',1),row('business.svg','Business Credit Line','','businessLoan',1)],1)}</div>
- </div>${tabbar('loans')}<div class="home-ind">${HIND}</div>`;},
+loans(){return STATUS()+`<div class="body hbody lbody">
+ <p class="lt">Loans</p>
+ <div class="stack" style="gap:12px"><p class="c1 sec">PERSONAL</p><div class="tiles">${['lifestyle','emergency'].map(k=>{const L=LOAN[k];return `<button class="itile press" data-go="loan:${k}"><div class="glow"><img src="${F}glow-${k}.svg" alt=""></div><div class="top"><img class="l" src="${F}${L.icon}" alt=""><img src="${F}chevron-dark.svg" width="20" height="20" alt=""></div><div class="txt"><p class="c1 sec">${L.kicker}</p><p class="hl">${L.name}</p></div><div class="facts2"><p class="fn sb">${L.amount}</p><p class="fn sec">${L.term}</p></div></button>`;}).join('')}</div></div>
+ <div class="stack" style="gap:12px"><p class="c1 sec">CARDS</p><button class="card ccard press" data-go="card"><div class="art"><i class="back"></i><i class="front"><b class="chip"></b><b class="l1"></b><b class="l2"></b></i></div><div class="tx"><p class="hl">Credit Card</p><p class="fn mut">Apply right in the app</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></button></div>
+ <div class="stack" style="gap:12px"><p class="c1 sec">FOR BUSINESS</p><div class="group"><button class="row lrow" data-go="businessLoan"><img class="pi" src="assets/pi-bizloan.png" width="48" height="48" alt=""><div class="tx"><p class="b2 sb">Business Loan</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></button><hr class="ldiv"><button class="row lrow" data-go="businessLoan"><img class="pi" src="assets/pi-bizline.png" width="48" height="48" alt=""><div class="tx"><p class="b2 sb">Business Credit Line</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></button></div></div>
+ </div><div class="fade"></div>${tabbar('loans')}<div class="home-ind">${HIND}</div>`;},
 
 hmc1(){return page(`<div class="stack" style="gap:8px"><div class="progress"><i class="on"></i><i></i></div><p class="fn sec">Step 1 of 2</p></div>
  <div class="stack" style="gap:16px">${heading('What is the money for?',"Pick one. We'll suggest the loan that fits.")}
