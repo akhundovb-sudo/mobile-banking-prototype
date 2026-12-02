@@ -259,6 +259,21 @@ button.glass:active{transform:scale(.92)}
 .short p{font-size:13px;line-height:20px;letter-spacing:-.08px;white-space:nowrap}
 .short img{width:20px;height:20px}
 .tabbar{position:absolute;left:16px;width:361px;top:764px;height:60px;border-radius:999px;padding:4px;display:flex;background:var(--glass);border:1px solid var(--glass-stroke);box-shadow:0 8px 12px rgba(0,0,0,.08),inset 0 1px 1px rgba(255,255,255,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:20}
+/* liquid-glass tab selection: the pill flows to the new tab, stretching like a droplet; the new icon springs */
+.tabbar .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px;background:var(--glass-sel);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 1px rgba(0,0,0,.04);translate:calc(var(--x)*100%) 0;pointer-events:none}
+.tabbar.moving .pill{animation:pillMove .55s cubic-bezier(.3,1.35,.45,1) both,pillGoo .55s cubic-bezier(.4,0,.2,1) both,pillShine .55s ease-out both}
+@keyframes pillMove{from{translate:calc(var(--from)*100%) 0}to{translate:calc(var(--x)*100%) 0}}
+@keyframes pillGoo{0%{scale:1 1}35%{scale:1.38 .84}65%{scale:.94 1.06}100%{scale:1 1}}
+@keyframes pillShine{0%,100%{backdrop-filter:none}30%{backdrop-filter:blur(2px) saturate(1.6) brightness(1.08);box-shadow:inset 0 1px 2px rgba(255,255,255,.95),inset 0 -2px 6px rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.08)}}
+.tab{position:relative;z-index:1}
+.tab.on{background:transparent!important}
+.tab.pop img{animation:tabIcon .6s cubic-bezier(.34,1.7,.55,1) .12s both}
+.tab.pop{animation:tabLabel .35s ease-out .1s both}
+@keyframes tabIcon{0%{transform:scale(.7) translateY(3px)}55%{transform:scale(1.18) translateY(-2px)}100%{transform:none}}
+@keyframes tabLabel{from{color:var(--text)}}
+.view.tab-in .body{animation:fadeIn .22s ease-out both}
+@media (prefers-reduced-motion:reduce){.tabbar.moving .pill{animation:none}.tab.pop img,.tab.pop{animation:none}}
 .tab{flex:1;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;line-height:12px;font-weight:500}
 .tab img{width:24px;height:24px}
 .tab.on{background:var(--glass-sel);color:var(--brand-fg)}
@@ -410,9 +425,11 @@ function savedCard(){const k=S.saved,L=LOAN[k],d=S.kyc;
   ${btn(d?'Continue: review and submit':'Continue: verify identity',d?'review':'verify','md')}
   <p class="fn sec" style="letter-spacing:0">Your application is saved. Identity check also unlocks your wallet.</p></div>`;}
 
+const TABS=['home','loans','stub:payments','stub:profile'];let tabFrom=-1;
 function tabbar(on){const t=[['home','Home','home'],['money','Loans','loans'],['transfer','Payments','stub:payments'],['person','Profile','stub:profile']];
- return `<nav class="tabbar">${t.map(([i,l,g])=>{const active=on===g;const src=i==='home'?(active?'home-on.svg':'home.svg'):i==='money'?(active?'money-tab.svg':'money-off.svg'):i+'.svg';
-  return g?`<button class="tab ${active?'on':''}" data-tab="${g}"><img src="${F}${src}" alt="">${l}</button>`:`<div class="tab"><img src="${F}${src}" alt="">${l}</div>`;}).join('')}</nav>`;}
+ const x=Math.max(0,TABS.indexOf(on)),from=tabFrom;tabFrom=-1;const moving=from>=0&&from!==x;
+ return `<nav class="tabbar ${moving?'moving':''}" style="--x:${x};--from:${moving?from:x};--dir:${moving?Math.sign(x-from):0}"><i class="pill"></i>${t.map(([i,l,g])=>{const active=on===g;const src=i==='home'?(active?'home-on.svg':'home.svg'):i==='money'?(active?'money-tab.svg':'money-off.svg'):i+'.svg';
+  return g?`<button class="tab ${active?'on':''}${active&&moving?' pop':''}" data-tab="${g}"><img src="${F}${src}" alt="">${l}</button>`:`<div class="tab"><img src="${F}${src}" alt="">${l}</div>`;}).join('')}</nav>`;}
 
 const loanCard=k=>{const L=LOAN[k];return `<div class="card lcard"><div class="lt2"><img src="${F}${L.icon}" width="56" height="56" alt=""><div class="tx"><p class="hl">${L.name}</p><p class="fn sec">${L.sub}</p></div></div><div class="lf">${[['Amount',L.amount],['Term',L.term]].map(([a,b])=>`<div><p class="c1r sec">${a}</p><p class="b2 sb">${b}</p></div>`).join('')}</div></div>`;};
 const SCREENS={
@@ -528,7 +545,8 @@ function render(dir){const [s,arg]=stack[stack.length-1].split(':');
  if(toast)html+=`<button class="toast" data-go="openVerified"><div class="tile40" style="background:var(--ok-bg)">${I('check-ok.svg')}</div><div class="tx"><p class="b2 sb">Identity verified</p><p class="fn sec">${S.goal?'Tap to continue where you left off':'Loans and your wallet are unlocked'}</p></div></button>`;
  const old=[...root.querySelectorAll('.view')];old.slice(0,-1).forEach(v=>v.remove());const prev=old[old.length-1];
  const nv=document.createElement('div');nv.className='view';nv.innerHTML=html;
- if(!dir||!prev||reduce){if(prev){const sc=prev.querySelector('.body');const y=sc?sc.scrollTop:0;prev.remove();root.appendChild(nv);const ns=nv.querySelector('.body');if(ns&&!dir)ns.scrollTop=y;}else root.appendChild(nv);}
+ if(dir==='tab'){nv.classList.add('tab-in');if(prev)prev.remove();root.appendChild(nv);}
+ else if(!dir||!prev||reduce){if(prev){const sc=prev.querySelector('.body');const y=sc?sc.scrollTop:0;prev.remove();root.appendChild(nv);const ns=nv.querySelector('.body');if(ns&&!dir)ns.scrollTop=y;}else root.appendChild(nv);}
  else{const map={enter:['push-in','push-out'],back:['pop-in','pop-out'],fade:['fade-in','']}[dir];
   if(dir==='back'){root.insertBefore(nv,prev);}else root.appendChild(nv);
   nv.classList.add(map[0],'entering');if(map[1])prev.classList.add(map[1]);
@@ -591,7 +609,7 @@ root.addEventListener('click',e=>{if(suppressClick){suppressClick=false;return;}
  if(t.hasAttribute('data-back'))return back();
  if(t.hasAttribute('data-sheet-close'))return closeSheet(()=>render());
  if(t.dataset.tab&&t.dataset.tab.startsWith('stub:')){sheet=null;return go(t.dataset.tab);}
- if(t.dataset.tab){const g=t.dataset.tab;const cur=stack[stack.length-1];if(cur===g)return;stack=g==='home'?['home']:['home',g];sheet=null;return render('fade');}
+ if(t.dataset.tab){const g=t.dataset.tab;const cur=stack[stack.length-1];if(cur===g)return;tabFrom=TABS.indexOf(cur==='home'?'home':cur);stack=g==='home'?['home']:['home',g];sheet=null;return render('tab');}
  if(t.dataset.set){const [k,v]=t.dataset.set.split(':');if(k==='purpose')S.purpose=v;else if(k==='need')S.need=v;else if(k==='amount')S.amount[S.loan]=+v;else if(k==='term')S.term[S.loan]=+v;
    t.parentElement.querySelectorAll('[data-set]').forEach(b=>b.classList.toggle('on',b===t));
    if(k==='amount'){const a=document.getElementById('amtv');if(a)rollTo(a,money(+v));}
