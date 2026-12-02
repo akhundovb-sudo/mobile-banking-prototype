@@ -167,6 +167,11 @@ button.glass:active{transform:scale(.92)}
 .ccard .front b{position:absolute;display:block;border-radius:3px}.ccard .chip{left:10px;top:12px;width:13px;height:10px;background:var(--ill-peach)}
 .ccard .l1,.ccard .l2{top:34px;height:5px;background:#fff;opacity:.55}.ccard .l1{left:10px;width:40px}.ccard .l2{left:54px;width:16px}
 .lrow{height:64px;padding:0 12px!important}.lrow .pi{border-radius:28px;flex:none}.ldiv{border:0;height:1px;background:var(--border);margin:0 0 0 64px}
+.lcard{display:flex;flex-direction:column;gap:16px;padding:16px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.lcard .lt2{display:flex;align-items:center;gap:12px;width:100%}.lcard .lt2>img:first-child{border-radius:28px;flex:none}.lcard .tx{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.lcard .lf{display:flex;gap:8px;width:100%}.lcard .lf>div{flex:1;min-width:0;background:var(--tile);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;white-space:nowrap}
+.c1r{font-size:12px;line-height:16px}
+.goods{display:flex;flex-wrap:wrap;gap:8px}.good{height:36px;padding:8px 14px;border-radius:999px;font-size:13px;line-height:20px;letter-spacing:-.08px;font-weight:600;color:var(--text)}
 .card{background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px}
 .group{background:var(--card);border:1px solid var(--card-stroke);box-shadow:inset 0 1px 1px var(--card-hi);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
 .group.py{padding:4px 0}
@@ -372,11 +377,11 @@ const money=n=>'$'+Number(n).toLocaleString('en-US');
 const btn=(label,go,cls='')=>`<button class="btn ${cls}" data-go="${go}">${label}</button>`;
 const page=(body,acts,bs='')=>STATUS()+NAV()+`<div class="body" style="${bs}">${body}</div>`+(acts?`<div class="actions">${acts}</div>`:'<div style="flex:none;height:0"></div>')+HIND;
 
-const START=()=>({loan:'lifestyle',amount:{lifestyle:1200,emergency:400},term:{lifestyle:6,emergency:2},kyc:false,goal:null,saved:null,submitted:null,wallet:false,purpose:'planned',repay:12});
+const START=()=>({loan:'lifestyle',amount:{lifestyle:1200,emergency:400},term:{lifestyle:6,emergency:2},kyc:false,goal:null,saved:null,submitted:null,wallet:false,purpose:'planned',need:'upto'});
 let S=START(); let stack=['home']; let sheet=null; let toast=null; let timer=null;
 
-const LOAN={lifestyle:{name:'Lifestyle Loan',sub:'For planned and bigger purchases',amount:'Up to $2,500',term:'Up to 12 months',terms:[3,6,9,12],quick:[500,1000,1200,2500],img:'suitcase',icon:'loan-lifestyle.png',purpose:'Planned purchase',kicker:'Something planned'},
- emergency:{name:'Emergency Loan',sub:'For urgent, unexpected expenses',amount:'Flexible amount',term:'Up to 4 months',terms:[1,2,3,4],img:'clock',icon:'loan-emergency.png',purpose:'Urgent expense',kicker:'Something urgent'}};
+const LOAN={lifestyle:{name:'Lifestyle Loan',sub:'For planned and bigger purchases',amount:'Up to $2,500',term:'Up to 12 months',terms:[3,6,9,12],quick:[500,1000,1200,2500],img:'suitcase',icon:'loan-lifestyle.png',purpose:'Planned purchase',kicker:'Something planned',good:['Trip','Phone','Home'],tint:'blue'},
+ emergency:{name:'Emergency Loan',sub:'For urgent, unexpected expenses',amount:'Flexible amount',term:'Up to 4 months',terms:[1,2,3,4],img:'clock',icon:'loan-emergency.png',purpose:'Urgent expense',kicker:'Something urgent',good:['Medical bills','Car repair','Home repair'],tint:'peach'}};
 const GOAL={lifestyle:'Lifestyle Loan application',emergency:'Emergency Loan application',wallet:'Your wallet',card:'Credit Card application',business:'Business Loan application'};
 
 function step(state,n,label){return `<div class="step ${state}"><div class="ind">${state==='done'?`<img src="${F}check.svg" width="16" height="16" alt="">`:n}</div><p class="b2">${label}</p></div>`;}
@@ -392,6 +397,7 @@ function tabbar(on){const t=[['home','Home','home'],['money','Loans','loans'],['
  return `<nav class="tabbar">${t.map(([i,l,g])=>{const active=on===g;const src=i==='home'?(active?'home-on.svg':'home.svg'):i==='money'?(active?'money-tab.svg':'money-off.svg'):i+'.svg';
   return g?`<button class="tab ${active?'on':''}" data-tab="${g}"><img src="${F}${src}" alt="">${l}</button>`:`<div class="tab"><img src="${F}${src}" alt="">${l}</div>`;}).join('')}</nav>`;}
 
+const loanCard=k=>{const L=LOAN[k];return `<button class="card lcard press" data-go="loan:${k}"><div class="lt2"><img src="${F}${L.icon}" width="56" height="56" alt=""><div class="tx"><p class="hl">${L.name}</p><p class="fn sec">${L.sub}</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></div><div class="lf">${[['Amount',L.amount],['Term',L.term]].map(([a,b])=>`<div><p class="c1r sec">${a}</p><p class="b2 sb">${b}</p></div>`).join('')}</div></button>`;};
 const SCREENS={
 home(){const savedOn=S.saved&&!S.submitted;
  return STATUS()+`<div class="body hbody">
@@ -424,17 +430,17 @@ hmc1(){return page(`<div class="stack" style="gap:8px"><div class="progress"><i 
  <div class="stack" style="gap:16px">${heading('What is the money for?',"Pick one. We'll suggest the loan that fits.")}
  <div class="stack" style="gap:12px">${[['planned','Something planned','A trip, a phone, home'],['urgent','Something urgent','Unexpected expenses']].map(([v,t,d])=>`<button class="opt ${S.purpose===v?'on':''}" data-set="purpose:${v}"><span class="radio"></span><div class="tx"><p class="b1 sb">${t}</p><p class="fn sec">${d}</p></div></button>`).join('')}</div></div>`,btn('Next','hmc2'));},
 hmc2(){return page(`<div class="stack" style="gap:8px"><div class="progress"><i class="on"></i><i class="on"></i></div><p class="fn sec">Step 2 of 2</p></div>
- <div class="stack" style="gap:16px">${heading('How long do you want to repay?','This helps us match the right loan.')}
- <div class="stack" style="gap:12px">${[[4,'Up to 4 months'],[12,'Up to 12 months']].map(([v,t])=>`<button class="opt ${S.repay===v?'on':''}" data-set="repay:${v}"><span class="radio"></span><div class="tx"><p class="b1 sb">${t}</p></div></button>`).join('')}</div></div>`,btn('See my match','match'));},
-match(){const k=(S.purpose==='urgent'||S.repay===4)?'emergency':'lifestyle';const o=k==='lifestyle'?'emergency':'lifestyle';const L=LOAN[k];
- const why=k==='lifestyle'?"You're planning a purchase and want a longer repayment period.":"You need money for something urgent and want to repay quickly.";
- return page(`${hero(k==='lifestyle'?'house':'clock')}<div class="stack" style="gap:16px">${heading(L.name+' fits you',why)}
- <button class="card press" data-go="loan:${k}" style="padding:16px;display:flex;flex-direction:column;gap:16px;width:100%"><div style="display:flex;align-items:center;gap:12px;width:100%"><img src="${F}${L.icon}" width="40" height="40" style="border-radius:28px" alt=""><div style="flex:1;display:flex;flex-direction:column"><p class="hl">${L.name}</p><p class="fn sec">${L.sub}</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></div>
- <div class="facts" style="width:100%">${[['Amount',L.amount],['Term',L.term]].map(([a,b])=>`<div class="fact" style="background:var(--subtle);border-radius:16px;padding:12px"><p class="fn sec">${a}</p><p class="b2 sb">${b}</p></div>`).join('')}</div></button></div>`,
- btn('Apply','amount:'+k)+btn('See '+LOAN[o].name+' instead','loan:'+o,'ghost'));},
-
+ <div class="stack" style="gap:16px">${heading('How much do you need?','A rough amount is enough.')}
+ <div class="stack" style="gap:12px">${[['upto','Up to $2,500'],['more','More than $2,500'],['unsure','Not sure yet']].map(([v,t])=>`<button class="opt ${S.need===v?'on':''}" data-set="need:${v}"><span class="radio"></span><div class="tx"><p class="b1 sb">${t}</p></div></button>`).join('')}</div></div>`,btn('See my match','match'));},
+match(f){const v=f==='both'?'both':S.purpose==='urgent'?'emergency':S.need==='more'?'over':S.need==='unsure'?'both':'lifestyle';
+ if(v==='both')return page(`<div class="stack" style="gap:16px">${heading('Here are both loans','Compare them side by side. You can switch before you apply.')}${loanCard('lifestyle')}${loanCard('emergency')}</div>`);
+ const k=v==='emergency'?'emergency':'lifestyle';const o=k==='lifestyle'?'emergency':'lifestyle';
+ const T={lifestyle:['Lifestyle Loan fits you',"You're planning a purchase of up to $2,500."],over:['Lifestyle Loan covers up to $2,500','It fits planned purchases. If you need more, you can apply for part of the amount now.'],emergency:['Emergency Loan fits you','You need money for something urgent. Enter the amount yourself and repay within 4 months.']}[v];
+ return page(`${hero(k==='lifestyle'?'house':'clock')}<div class="stack" style="gap:16px">${heading(T[0],T[1])}${loanCard(k)}</div>`,
+  v==='over'?btn('Apply for up to $2,500','amount:lifestyle')+btn('Compare both loans','match:both','ghost'):btn('Apply','amount:'+k)+btn('See '+LOAN[o].name+' instead','loan:'+o,'ghost'));},
 loan(k){const L=LOAN[k];return page(`${hero(L.img)}<div class="stack" style="gap:16px">${heading(L.name,L.sub)}
  <div class="facts"><div class="fact"><p class="fn sec">Amount</p><p class="hl">${L.amount}</p></div><div class="fact"><p class="fn sec">Term</p><p class="hl">${L.term}</p></div></div></div>
+ ${section('Good for',`<div class="goods">${L.good.map(g=>`<span class="good" style="background:var(--ill-${L.tint})">${g}</span>`).join('')}</div>`)}
  ${section("What you'll need",`<div class="group">${idRow(1)}</div>`)}`,btn('Apply','amount:'+k));},
 amount(k){S.loan=k;const L=LOAN[k];
  const val=k==='lifestyle'?`<p class="lt" id="amtv">${money(S.amount[k])}</p>`:`<input id="amt" class="lt" inputmode="numeric" aria-label="Amount" value="${money(S.amount[k])}">`;
@@ -567,7 +573,7 @@ root.addEventListener('click',e=>{if(suppressClick){suppressClick=false;return;}
  if(t.hasAttribute('data-sheet-close'))return closeSheet(()=>render());
  if(t.dataset.tab&&t.dataset.tab.startsWith('stub:')){sheet=null;return go(t.dataset.tab);}
  if(t.dataset.tab){const g=t.dataset.tab;const cur=stack[stack.length-1];if(cur===g)return;stack=g==='home'?['home']:['home',g];sheet=null;return render('fade');}
- if(t.dataset.set){const [k,v]=t.dataset.set.split(':');if(k==='purpose')S.purpose=v;else if(k==='repay')S.repay=+v;else if(k==='amount')S.amount[S.loan]=+v;else if(k==='term')S.term[S.loan]=+v;
+ if(t.dataset.set){const [k,v]=t.dataset.set.split(':');if(k==='purpose')S.purpose=v;else if(k==='need')S.need=v;else if(k==='amount')S.amount[S.loan]=+v;else if(k==='term')S.term[S.loan]=+v;
    t.parentElement.querySelectorAll('[data-set]').forEach(b=>b.classList.toggle('on',b===t));
    if(k==='amount'){const a=document.getElementById('amtv');if(a)rollTo(a,money(+v));}
    return;}
