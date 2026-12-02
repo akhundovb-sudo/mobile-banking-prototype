@@ -124,7 +124,7 @@ button.glass:active{transform:scale(.92)}
 @keyframes bump{50%{transform:scale(1.04)}}
 /* living illustrations */
 .hero.float img{animation:float 3.2s ease-in-out infinite}
-.view.entering .hero.float img{animation:heroObj .9s cubic-bezier(.16,1,.3,1) .1s both,float 3.2s ease-in-out 1s infinite}
+.view.entering .hero.float .ill.in img{animation:heroObj .9s cubic-bezier(.16,1,.3,1) .1s both,float 3.2s ease-in-out 1s infinite}
 @keyframes float{50%{transform:translateY(-6px)}}
 
 @media (prefers-reduced-motion:reduce){
@@ -197,23 +197,23 @@ button.glass:active{transform:scale(.92)}
 .hero .amb.x{left:-60px;top:-90px}
 .hero .amb.y{right:-70px;bottom:-110px;animation-duration:11s;animation-direction:alternate-reverse}
 .hero .shine{position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,var(--shine) 50%,transparent 58%);transform:translateX(-70%);opacity:0;pointer-events:none;mix-blend-mode:soft-light}
-.view.entering .hero .fill{animation:fillIn 1.1s cubic-bezier(.23,1,.32,1) .2s both}
+.view.entering .hero .fill{animation:fillIn 1s cubic-bezier(.55,0,.1,1) .04s both}
 .view.entering .hero .a1{animation:bloom 1.3s cubic-bezier(.16,1,.3,1) .12s both}
 .view.entering .hero .a2{animation:bloomWide 1.6s cubic-bezier(.16,1,.3,1) .22s both}
 .view.entering .hero .amb{animation:ambIn 1.4s ease-out .5s both,drift 9s ease-in-out 1.9s infinite alternate}
 .view.entering .hero .amb.y{animation:ambIn 1.4s ease-out .7s both,drift 11s ease-in-out 2.1s infinite alternate-reverse}
 .view.entering .hero .shine{animation:sweep 1.1s cubic-bezier(.45,0,.2,1) .55s both}
-.view.entering .hero img{animation:heroObj .9s cubic-bezier(.16,1,.3,1) .1s both}
-@keyframes fillIn{from{opacity:0;transform:scale(1.08)}}
+.view.entering .hero .ill.in img{transform-origin:50% 85%;animation:heroObj 1s cubic-bezier(.22,1,.36,1) .2s both}
+@keyframes fillIn{0%{clip-path:circle(0% at 50% 78%);opacity:.4;transform:scale(1.06)}100%{clip-path:circle(140% at 50% 78%);opacity:1;transform:none}}
 @keyframes bloom{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(1.9)}}
 @keyframes bloomWide{0%{opacity:0;transform:scale(.3)}40%{opacity:.9}100%{opacity:0;transform:scale(1.6)}}
 @keyframes ambIn{from{opacity:0}to{opacity:.7}}
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,40px) scale(1.25)}}
 @keyframes sweep{0%{opacity:0;transform:translateX(-70%)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateX(70%)}}
-@keyframes heroObj{0%{opacity:0;transform:scale(.94) translateY(8px);filter:brightness(1.6) blur(6px)}60%{filter:brightness(1.15) blur(0)}100%{opacity:1;transform:none;filter:none}}
+@keyframes heroObj{0%{opacity:0;transform:translateY(34px) scale(.82) rotate(-3deg);filter:blur(8px) brightness(1.4)}35%{opacity:1;filter:blur(0) brightness(1.12)}62%{transform:translateY(-4px) scale(1.02) rotate(.6deg)}82%{transform:translateY(1px) scale(.995) rotate(0)}100%{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){
  @keyframes fillIn{from{opacity:0}} @keyframes heroObj{from{opacity:0}}
- .view.entering .hero .fill,.view.entering .hero img{animation-duration:.25s}
+ .view.entering .hero .fill,.view.entering .hero .ill.in img{animation-duration:.25s}
  .hero .a1,.hero .a2,.hero .shine{display:none} .hero .amb{animation:none!important}}
 .hero img{position:absolute;left:-8.14%;top:-8.14%;width:116.28%;height:116.28%;max-width:none}
 .hero.bottom img{top:auto;bottom:0}
