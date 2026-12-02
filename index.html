@@ -259,6 +259,15 @@ button.glass:active{transform:scale(.92)}
 .summary .kv .k{flex:1}
 .status-card{display:flex;align-items:center;gap:12px;padding:16px}
 
+.vsteps{position:relative;padding:18px 16px;display:flex;flex-direction:column;gap:20px}
+.vsteps .conn{position:absolute;left:35px;top:61px;width:2px;height:92px;border-radius:1px;background:var(--track)}
+.vstep{position:relative;display:flex;align-items:center;gap:14px}
+.vstep .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vt{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--canvas);border:1px solid var(--track)}
+.vt.now{background:var(--brand-soft);border:1.5px solid var(--brand-fg)}
+.nowpill{padding:3px 8px;border-radius:10px;background:var(--brand-soft);color:var(--brand-fg);font-size:12px;line-height:16px;font-weight:500;flex:none}
+.vstatus{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.vok{width:28px;height:28px;border-radius:14px;background:var(--ill-mint);display:grid;place-items:center;flex:none}
 /* sheet + toast */
 .dim{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:40;animation:fade .35s var(--ios)}
 @keyframes fade{from{opacity:0}}
@@ -325,7 +334,7 @@ const heading=(t,s,cls='t1')=>`<div class="heading"><p class="${cls}">${t}</p>${
 const section=(t,inner)=>`<div class="stack" style="gap:12px"><p class="hl">${t}</p>${inner}</div>`;
 const money=n=>'$'+Number(n).toLocaleString('en-US');
 const btn=(label,go,cls='')=>`<button class="btn ${cls}" data-go="${go}">${label}</button>`;
-const page=(body,acts)=>STATUS()+NAV()+`<div class="body">${body}</div>`+(acts?`<div class="actions">${acts}</div>`:'<div style="flex:none;height:0"></div>')+HIND;
+const page=(body,acts,bs='')=>STATUS()+NAV()+`<div class="body" style="${bs}">${body}</div>`+(acts?`<div class="actions">${acts}</div>`:'<div style="flex:none;height:0"></div>')+HIND;
 
 const START=()=>({loan:'lifestyle',amount:{lifestyle:1200,emergency:400},term:{lifestyle:6,emergency:2},kyc:false,goal:null,saved:null,submitted:null,wallet:false,purpose:'planned',repay:12});
 let S=START(); let stack=['home']; let sheet=null; let toast=null; let timer=null;
@@ -407,9 +416,10 @@ review(){const k=S.saved||S.loan;const L=LOAN[k];return page(`<div class="stack"
 sent(){return page(`${hero('plane',0,'pop')}${heading('Application sent',"We'll notify you about the decision.")}
  ${S.wallet?'':section('While you wait',`<div class="group">${row('card.svg','Open your wallet','Bills, parking and fines in one place','walletOpen',1)}</div>`)}`,btn('Back to Home','home!'));},
 
-verify(){const g=S.goal;return page(`<div class="stack" style="gap:16px">${heading('Verify once, unlock loans and your wallet','It takes three steps.')}
- ${g?`<div class="card status-card"><span class="badge">Saved</span><p class="b2" style="flex:1">${GOAL[g]} saved. You'll return to it right after.</p></div>`:''}</div>
- <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">${step('cur',1,'Photo of your ID')}${step('up',2,'Quick selfie')}${step('up',3,'We check it')}</div>`,btn('Start','checking'));},
+verify(){const g=S.goal;const steps=[['step-passport.svg','Photo of your ID','Passport or national ID card',1],['step-person.svg','Quick selfie','We match it with your ID photo',0],['step-shield.svg','We check it',"We'll notify you when you're verified",0]];
+ return page(`<div class="heading" style="gap:4px"><p class="t1">Verify once, unlock loans and your wallet</p><p class="b1 sec">Three steps. You'll only do this once.</p></div>
+ <div class="card vsteps"><div class="conn"></div>${steps.map(([ic,t,d,now])=>`<div class="vstep"><div class="vt ${now?'now':''}"><img src="${F}${ic}" width="20" height="20" alt=""></div><div class="tx"><p class="b1 sb">${t}</p><p class="fn mut">${d}</p></div>${now?'<span class="nowpill">Now</span>':''}</div>`).join('')}</div>
+ ${g?`<div class="card vstatus"><div class="vok"><img src="${F}check-mint.svg" width="16" height="16" alt=""></div><p class="b2" style="flex:1">${GOAL[g]} saved. You'll return to it right after.</p></div>`:''}`,btn('Start','checking'),'gap:20px');},
 checking(){const g=S.goal;const L=g&&LOAN[g];
  const t=g==='lifestyle'||g==='emergency'?`Your ${L.name} application stays saved`:g==='wallet'?'Opening your wallet stays saved':g?`Your ${GOAL[g]} stays saved`:'';
  return page(`${hero('idcard',0,'float')}<div class="stack" style="gap:16px">${heading("We're checking your details","You can leave, we'll notify you.")}${t?`<div class="group">${row('check-24.svg',t)}</div>`:''}</div>`,btn('Back to Home','leaveChecking'));},
