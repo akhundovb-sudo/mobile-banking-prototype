@@ -217,7 +217,7 @@ button.glass:active{transform:scale(.92)}
 .kyc .d{color:var(--warn-sub)}
 .wcard{padding:16px;display:flex;flex-direction:column;gap:16px}
 .wcard .r{display:flex;align-items:center;gap:12px;width:100%}
-.wcard .r img.w{width:56px;height:56px;border-radius:32.67px;box-shadow:0 0 0 1.75px var(--ring)}
+.wcard .r img.w{width:48px;height:48px;border-radius:28px;box-shadow:0 0 0 1.75px var(--ring)}
 .wcard .r .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .wcard hr{border:0;height:1px;background:var(--border);margin:0}
 .shorts{display:flex;gap:8px}
@@ -230,7 +230,9 @@ button.glass:active{transform:scale(.92)}
 .fade{position:absolute;left:0;right:0;bottom:0;height:152px;background:linear-gradient(var(--fade0),var(--canvas) 55%);pointer-events:none;z-index:10}
 
 /* steps, options, chips */
-.step{display:flex;align-items:center;gap:12px;height:32px;width:100%}
+.step{display:flex;align-items:center;gap:12px;height:32px;width:100%;position:relative}
+.steps-tl .step:not(:last-of-type)::after{content:"";position:absolute;left:11px;top:29px;height:14px;width:0;border-left:2px dotted var(--track)}
+.steps-tl .step.done:not(:last-of-type)::after{border-left:2px solid var(--brand)}
 .ind{width:24px;height:24px;border-radius:999px;display:grid;place-items:center;flex:none;font-size:12px;line-height:16px;font-weight:500}
 .step.done .ind{background:var(--brand)}
 .step.cur .ind{border:2px solid var(--brand);color:var(--brand-fg)}
@@ -348,7 +350,7 @@ function savedCard(){const k=S.saved,L=LOAN[k],d=S.kyc;
  return `<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
   <div style="display:flex;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:2px"><p class="c1 sec">${L.name} · saved</p><p style="font-size:17px;font-weight:600">${money(S.amount[k])} · ${S.term[k]} months · Example</p></div><span class="badge">${d?2:1} of 3</span></div>
   <div style="height:1px;background:var(--border)"></div>
-  ${step('done',1,'Loan details')}${step(d?'done':'cur',2,'Verify your identity')}${step(d?'cur':'up',3,'Review and submit')}
+  <div class="steps-tl" style="display:flex;flex-direction:column;gap:12px">${step('done',1,'Loan details')}${step(d?'done':'cur',2,'Verify your identity')}${step(d?'cur':'up',3,'Review and submit')}</div>
   ${btn(d?'Continue: review and submit':'Continue: verify identity',d?'review':'verify','md')}
   <p class="fn sec" style="letter-spacing:0">Your application is saved. Identity check also unlocks your wallet.</p></div>`;}
 
