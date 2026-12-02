@@ -498,16 +498,20 @@ function render(dir){const [s,arg]=stack[stack.length-1].split(':');
   nv.classList.add(map[0],'entering');if(map[1])prev.classList.add(map[1]);
   setTimeout(()=>{prev.remove();nv.classList.remove(map[0]);},dir==='fade'?260:520);
   }
- const tEl=root.querySelector('.view:last-child .toast');if(tEl)armToast(tEl);
+ const tEl=root.querySelector('.view:last-child .toast');if(tEl)armToast(tEl);else{toastAt=0;clearTimeout(toastT);}
  const amt=document.getElementById('amt');if(amt)amt.addEventListener('input',e=>{const n=parseInt(e.target.value.replace(/\D/g,''))||0;S.amount.emergency=n;e.target.value=n?money(n):'$';});}
 // swipe the notification up to dismiss it; a plain tap still opens it
 let suppressClick=false;
-function armToast(el){let y0=null,dy=0,t0=0;
+// auto-hide after 4s (counted from when it first appeared, survives re-renders; paused while dragging)
+let toastT=null,toastAt=0;
+function autoHide(el){clearTimeout(toastT);if(!toastAt)toastAt=performance.now();
+ toastT=setTimeout(()=>{if(!el.isConnected||el.classList.contains('dragging'))return autoHide(el);toast=null;toastAt=0;el.classList.add('out');setTimeout(()=>el.remove(),300);},Math.max(600,4000-(performance.now()-toastAt)));}
+function armToast(el){let y0=null,dy=0,t0=0;autoHide(el);
  el.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;t0=performance.now();el.setPointerCapture(e.pointerId);el.classList.add('dragging');el.classList.remove('snap');});
  el.addEventListener('pointermove',e=>{if(y0===null)return;dy=e.clientY-y0;const y=dy<0?dy:dy*0.25;el.style.transform=`translateY(${y}px)`;});
  const end=()=>{if(y0===null)return;y0=null;el.classList.remove('dragging');const v=dy/Math.max(1,performance.now()-t0);
   if(Math.abs(dy)>6)suppressClick=true;
-  if(dy<-40||v<-0.5){toast=null;el.classList.add('snap');el.style.transform='translateY(-160%)';el.style.opacity='0';setTimeout(()=>el.remove(),350);}
+  if(dy<-40||v<-0.5){toast=null;toastAt=0;clearTimeout(toastT);el.classList.add('snap');el.style.transform='translateY(-160%)';el.style.opacity='0';setTimeout(()=>el.remove(),350);}
   else{el.classList.add('snap');el.style.transform='';}};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
 function go(n){stack.push(n);render('enter');}
@@ -528,7 +532,7 @@ function act(g){
  if(g==='sheetLater'){if(S.goal!=='lifestyle'&&S.goal!=='emergency')S.goal=null;return closeSheet(()=>home());}
  if(g==='checking'){go('checking');clearTimeout(timer);timer=setTimeout(()=>{S.kyc=true;toast=true;render();},2200);return;}
  if(g==='leaveChecking'){S.kyc=true;home();clearTimeout(timer);timer=setTimeout(()=>{toast=true;render();},900);return;}
- if(g==='openVerified'){const t=root.querySelector('.toast');toast=null;clearTimeout(timer);S.kyc=true;if(t){t.classList.add('out');}
+ if(g==='openVerified'){const t=root.querySelector('.toast');toast=null;toastAt=0;clearTimeout(toastT);clearTimeout(timer);S.kyc=true;if(t){t.classList.add('out');}
    return setTimeout(()=>{stack=[...stack.slice(0,1),'verified'];render('enter');},180);}
  if(g==='resume'){const k=S.goal;S.goal=null;
    if(k==='lifestyle'||k==='emergency'){S.saved=k;stack=['home','review'];return render('enter');}
