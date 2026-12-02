@@ -461,7 +461,10 @@ walletReady(){return page(`${hero('wallet',0,'pop')}<div class="stack" style="ga
  ${group([row('utility.svg','Pay a utility bill','','stub:pay',1),row('car.svg','Pay for parking','','stub:pay',1),row('invoice.svg','Pay a fine','','stub:pay',1)],1)}</div>`,btn('Go to wallet','stub:wallet'));},
 
 card(){return page(`${hero('cards')}${heading('Credit Card','Apply right in the app')}
- ${section("What you'll need",`<div class="group">${idRow(1)}</div>`)}`,btn('Start application','startCard'));},
+ <div class="facts"><div class="fact"><p class="fn sec">Credit limit</p><p class="hl">Set after review</p></div><div class="fact"><p class="fn sec">Grace period · Example</p><p class="hl">Up to 55 days</p></div></div>
+ ${section('What you get',group([row('card.svg','Pay now, repay monthly','Spend within your limit, repay over time'),row('transfer.svg','Pay anywhere','In stores and online'),row('bell.svg','Control in the app','Freeze the card, see every payment')],1))}
+ ${section("What you'll need",`<div class="group">${idRow(1)}</div>`)}
+ <p class="fn sec">Terms marked “Example” are illustrative. Final terms are shown before you apply.</p>`,btn('Start application','startCard'));},
 business(){const pc=(img,t,d,tags,c,go)=>`<button class="card pcard press" data-go="${go}"><div class="pr"><img class="pi" src="assets/${img}" width="48" height="48" alt=""><div class="tx"><p class="hl">${t}</p><p class="fn mut">${d}</p></div><img src="${F}chevron-row.svg" width="20" height="20" alt=""></div><div class="tags">${tags.map(x=>`<span class="tag c1" style="background:var(--ill-${c})">${x}</span>`).join('')}</div></button>`;
  return page(`<div class="stack" style="gap:16px">${heading('Business financing','Two ways to fund your business')}<div class="stack" style="gap:12px">${pc('pi-bizloan.png?v=2','Business Loan','One amount for a specific goal',['Lump sum','For one goal'],'blue','businessLoan')}${pc('pi-bizline.png?v=2','Business Credit Line','Take what you need, when you need it',['Use in parts','Draw again after repaying'],'mint','businessLoan')}</div></div>`);},
 businessLoan(){return page(`${hero('store')}${heading('Business Loan','Tell us about your business')}
